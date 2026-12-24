@@ -1,0 +1,18 @@
+{
+  "name": "המשמרות שלי",
+  "short_name": "משמרות",
+  "lang": "he",
+  "dir": "rtl",
+  "display": "standalone",
+  "start_url": "./",
+  "scope": "./",
+  "theme_color": "#087dd5",
+  "background_color": "#ffffff",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
