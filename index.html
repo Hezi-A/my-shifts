@@ -1,0 +1,3897 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="description" content="המשמרות שלי (MyShifts) - אפליקציה לניהול משמרות, חישוב שכר ברוטו ונטו, שעות נוספות, הפסקות, מיסים, מקומות עבודה, גיבוי וייצוא." />
+<meta name="theme-color" content="#36c2ff" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="המשמרות שלי" />
+<meta name="mobile-web-app-capable" content="yes" />
+<link rel="manifest" href="./manifest.json" />
+<link rel="apple-touch-icon" href="./icon.svg" />
+<link rel="icon" type="image/svg+xml" href="./icon.svg" />
+<title>המשמרות שלי — ניהול משמרות ושכר</title>
+<style>
+  *, *::before, *::after {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :root {
+    --sky: #36c2ff;
+    --sky-dark: #18b0f2;
+    --sky-soft: #eaf7ff;
+    --sky-border: #bfe9ff;
+    --ocean: #097bb5;
+    --ocean-dark: #066393;
+    --navy: #1d3247;
+    --navy-soft: #2e4358;
+    --muted: #6c7a89;
+    --muted-light: #94a2b0;
+    --bg: #f1f5f9;
+    --outer-bg: #dce8f2;
+    --card: #ffffff;
+    --divider: #e7edf3;
+    --input-bg: #f3f5f8;
+    --green: #1fd078;
+    --red: #e01b1b;
+    --shadow: 0 2px 10px rgba(15, 50, 82, 0.065);
+    --shadow-lg: 0 10px 30px rgba(15, 45, 75, 0.14);
+    --toggle-off-track: #c8d0d8;
+    --toggle-off-thumb: #f8fafc;
+    --toggle-on-track: #9bcce3;
+    --toggle-on-thumb: #006d9f;
+    --nav-h: 64px;
+    --header-h: 58px;
+    --font: system-ui, -apple-system, 'Segoe UI', 'Rubik', 'Heebo', 'Noto Sans Hebrew', Arial, sans-serif;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    font-family: var(--font);
+    color: var(--navy);
+    background: var(--outer-bg);
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+
+  button, input, select, textarea {
+    font-family: inherit;
+    font-size: inherit;
+    color: inherit;
+  }
+
+  button {
+    cursor: pointer;
+    border: none;
+    background: none;
+    padding: 0;
+  }
+
+  /* App shell - full screen on mobile, centered phone frame on desktop */
+  .app-shell {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    height: 100%;
+    margin: 0 auto;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  @media (min-width: 500px) {
+    body {
+      background: linear-gradient(155deg, #d7e8f5 0%, #eaf2f8 50%, #cde2f2 100%);
+      padding: 16px 0;
+    }
+    .app-shell {
+      height: calc(100% - 0px);
+      max-height: 900px;
+      border-radius: 28px;
+      box-shadow: 0 22px 60px rgba(10, 48, 82, 0.18), 0 0 0 1px rgba(255,255,255,0.65);
+    }
+  }
+
+  /* Top Sky-Blue Header */
+  .app-header {
+    position: relative;
+    height: var(--header-h);
+    min-height: var(--header-h);
+    background: var(--sky);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 14px;
+    z-index: 30;
+    flex-shrink: 0;
+  }
+
+  .app-header h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    text-align: center;
+    pointer-events: none;
+  }
+
+  .header-right {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+  }
+
+  .header-left {
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .header-icon-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    transition: background 0.15s ease;
+  }
+  .header-icon-btn:active,
+  .header-icon-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  .wp-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    max-width: 142px;
+    padding: 6px 6px;
+    border-radius: 12px;
+    color: #fff;
+    font-size: 13.5px;
+    font-weight: 600;
+    transition: background 0.15s ease;
+  }
+  .wp-trigger:active,
+  .wp-trigger:hover {
+    background: rgba(255, 255, 255, 0.18);
+  }
+  .wp-dot-ring {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 1.5px solid #fff;
+    flex-shrink: 0;
+  }
+  .wp-name-clip {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Workplace quick popover */
+  .wp-dropdown {
+    position: absolute;
+    top: 52px;
+    right: 12px;
+    min-width: 210px;
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 12px 32px rgba(15, 45, 75, 0.2);
+    z-index: 90;
+    overflow: hidden;
+    border: 1px solid var(--divider);
+    animation: popIn 0.15s ease-out;
+  }
+  .wp-dropdown-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--navy);
+    border-bottom: 1px solid var(--divider);
+    text-align: right;
+  }
+  .wp-dropdown-item:last-child {
+    border-bottom: none;
+  }
+  .wp-dropdown-item:hover,
+  .wp-dropdown-item:active {
+    background: var(--sky-soft);
+  }
+  .wp-dropdown-item.active {
+    background: #f0f9ff;
+    color: var(--ocean);
+  }
+  .wp-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* Month Selector Sub-bar (Ocean blue inset) */
+  .month-bar-wrap {
+    background: var(--bg);
+    padding: 0 14px;
+    position: relative;
+    z-index: 15;
+    flex-shrink: 0;
+  }
+  .month-bar-backdrop {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 14px;
+    background: var(--sky);
+    z-index: 0;
+  }
+  .month-bar {
+    position: relative;
+    z-index: 1;
+    height: 36px;
+    background: var(--ocean);
+    border-radius: 10px;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 8px;
+    box-shadow: 0 2px 8px rgba(9, 123, 181, 0.28);
+  }
+  .month-bar-title {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+  .month-arrow {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    transition: background 0.15s ease;
+  }
+  .month-arrow:hover,
+  .month-arrow:active {
+    background: rgba(255,255,255,0.18);
+  }
+
+  /* Main scrollable view area */
+  .main-content {
+    flex: 1;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    position: relative;
+    padding: 14px 14px 120px;
+  }
+  .main-content.settings-pad {
+    padding: 14px 14px 24px;
+  }
+  .main-content.clock-pad {
+    padding: 18px 16px 48px;
+  }
+  .main-content::-webkit-scrollbar {
+    width: 4px;
+  }
+  .main-content::-webkit-scrollbar-thumb {
+    background: rgba(30, 51, 70, 0.15);
+    border-radius: 4px;
+  }
+
+  /* Cards */
+  .card {
+    background: var(--card);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .card + .card {
+    margin-top: 14px;
+  }
+
+  /* Shift Cards */
+  .shift-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .shift-card {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    transition: box-shadow 0.2s ease, transform 0.15s ease;
+  }
+  .shift-card.expanded {
+    box-shadow: 0 6px 20px rgba(15, 50, 82, 0.1);
+  }
+  .shift-head {
+    width: 100%;
+    padding: 14px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    text-align: right;
+  }
+  .shift-head:active {
+    background: #f8fbfd;
+  }
+  .shift-day-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 72px;
+    flex-shrink: 0;
+  }
+  .shift-day-badge {
+    width: 72px;
+    height: 44px;
+    border-radius: 10px;
+    background: var(--sky);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    font-weight: 500;
+    line-height: 1;
+    position: relative;
+  }
+  .shift-day-badge.shabbat {
+    background: #0d8cc8;
+  }
+  .shift-badge-tag {
+    position: absolute;
+    bottom: 2px;
+    left: 5px;
+    font-size: 9px;
+    font-weight: 700;
+    background: rgba(255,255,255,0.28);
+    padding: 1px 4px;
+    border-radius: 4px;
+  }
+  .shift-weekday {
+    margin-top: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--navy);
+    white-space: nowrap;
+  }
+  .shift-metrics {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    gap: 8px;
+    min-width: 0;
+  }
+  .metric-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--navy);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .metric-pill svg {
+    color: var(--navy-soft);
+    flex-shrink: 0;
+  }
+  .chevron-icon {
+    color: #b4bec8;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: transform 0.2s ease;
+  }
+  .shift-card.expanded .chevron-icon {
+    transform: rotate(-90deg);
+  }
+
+  /* Shift Expanded Form */
+  .shift-body {
+    border-top: 1px solid var(--divider);
+    padding: 0 16px;
+    animation: slideDown 0.18s ease-out;
+  }
+  .shift-field-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--divider);
+    gap: 12px;
+  }
+  .shift-field-label {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--navy);
+    white-space: nowrap;
+  }
+  .shift-field-input {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 15px;
+    font-weight: 500;
+    text-align: left;
+    outline: none;
+    min-width: 90px;
+    padding: 4px 6px;
+    border-radius: 8px;
+    transition: background 0.15s ease, color 0.15s ease;
+    font-variant-numeric: tabular-nums;
+  }
+  .shift-field-input:focus {
+    background: var(--sky-soft);
+    color: var(--navy);
+  }
+  .shift-notes-row {
+    padding: 12px 0 8px;
+    border-bottom: 1px solid var(--divider);
+  }
+  .shift-notes-input {
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 14px;
+    resize: none;
+    min-height: 40px;
+    margin-top: 4px;
+    outline: none;
+    padding: 4px;
+    border-radius: 8px;
+  }
+  .shift-notes-input:focus {
+    background: var(--sky-soft);
+    color: var(--navy);
+  }
+  .shift-extra-toggles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 0 6px;
+  }
+  .chip-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    background: var(--input-bg);
+    color: var(--muted);
+    border: 1px solid transparent;
+    transition: all 0.15s ease;
+  }
+  .chip-toggle.on {
+    background: var(--sky-soft);
+    color: var(--ocean);
+    border-color: var(--sky-border);
+  }
+  .shift-calc-hint {
+    font-size: 12px;
+    color: var(--muted);
+    padding: 4px 0 10px;
+    border-bottom: 1px solid var(--divider);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: space-between;
+  }
+  .shift-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin: 0 -16px;
+  }
+  .shift-action-btn {
+    padding: 13px 8px;
+    font-size: 16px;
+    font-weight: 700;
+    text-align: center;
+    transition: background 0.15s ease;
+  }
+  .shift-action-btn.save {
+    color: var(--navy);
+    border-left: 1px solid var(--divider);
+  }
+  .shift-action-btn.save:hover,
+  .shift-action-btn.save:active {
+    background: #f0f9ff;
+  }
+  .shift-action-btn.delete {
+    color: var(--red);
+  }
+  .shift-action-btn.delete:hover,
+  .shift-action-btn.delete:active {
+    background: #fff2f2;
+  }
+
+  /* Empty state */
+  .empty-state {
+    background: #fff;
+    border-radius: 18px;
+    padding: 36px 22px;
+    text-align: center;
+    box-shadow: var(--shadow);
+    margin-top: 8px;
+  }
+  .empty-icon {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto 14px;
+    border-radius: 50%;
+    background: var(--sky-soft);
+    color: var(--sky);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .empty-state h3 {
+    margin: 0 0 6px;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--navy);
+  }
+  .empty-state p {
+    margin: 0 0 18px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  /* Summary Floating Bar above Bottom Nav */
+  .summary-bar {
+    position: absolute;
+    bottom: var(--nav-h);
+    right: 0;
+    left: 0;
+    height: 44px;
+    background: var(--sky);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18px;
+    z-index: 25;
+    box-shadow: 0 -2px 10px rgba(10, 90, 140, 0.12);
+    cursor: pointer;
+    user-select: none;
+  }
+  .summary-bar:active {
+    background: var(--sky-dark);
+  }
+  .summary-handle-btn {
+    position: absolute;
+    top: -15px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--sky);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 -2px 6px rgba(10, 90, 140, 0.15);
+    border: 2px solid #fff;
+  }
+  .summary-bar-title {
+    font-size: 16px;
+    font-weight: 700;
+  }
+  .summary-bar-metrics {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    font-size: 16px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .summary-bar-metric {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* Full Monthly Summary Drawer (Screenshot 8!) */
+  .summary-drawer {
+    position: absolute;
+    top: var(--header-h);
+    right: 0;
+    left: 0;
+    bottom: var(--nav-h);
+    background: var(--bg);
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    transform: translateY(105%);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+  .summary-drawer.open {
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+  .summary-drawer-top {
+    padding: 12px 0 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+  .summary-close-circle {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--sky);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px rgba(54, 194, 255, 0.4);
+  }
+  .summary-month-ribbon {
+    width: 100%;
+    background: var(--sky);
+    color: #fff;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 0 20px;
+    font-size: 17px;
+    font-weight: 700;
+    border-radius: 10px;
+  }
+  .summary-scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding: 10px 18px 28px;
+  }
+  .summary-sec-head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    margin: 12px 4px 10px;
+  }
+  .summary-sec-head h2 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--navy);
+  }
+  .summary-underline {
+    width: 58px;
+    height: 4px;
+    border-radius: 4px;
+    margin-top: 6px;
+  }
+  .summary-underline.green { background: var(--green); }
+  .summary-underline.red { background: var(--red); }
+
+  .summary-card {
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    margin-bottom: 18px;
+  }
+  .summary-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--divider);
+    font-size: 16px;
+    color: var(--navy);
+  }
+  .summary-row:last-child {
+    border-bottom: none;
+  }
+  .summary-row.total {
+    font-weight: 700;
+    background: #fcfdfe;
+  }
+  .summary-val {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    direction: ltr;
+  }
+  .sign-plus { color: var(--green); font-weight: 800; font-size: 18px; }
+  .sign-minus { color: var(--red); font-weight: 800; font-size: 18px; }
+
+  /* Settings Screen */
+  .premium-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--sky-soft);
+    border: 1px solid var(--sky-border);
+    border-radius: 14px;
+    padding: 10px 14px;
+    width: 100%;
+    text-align: right;
+    box-shadow: var(--shadow);
+    margin-bottom: 16px;
+    transition: transform 0.12s ease;
+  }
+  .premium-banner:active {
+    transform: scale(0.99);
+  }
+  .premium-banner-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .crown-circle {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--sky);
+    color: var(--navy);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .premium-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--navy);
+  }
+  .premium-price {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+
+  .settings-group {
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    margin-bottom: 18px;
+  }
+  .settings-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 16px;
+    border-bottom: 1px solid var(--divider);
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--navy);
+    text-align: right;
+    transition: background 0.12s ease;
+  }
+  .settings-row:last-child {
+    border-bottom: none;
+  }
+  .settings-row:active {
+    background: #f6f9fc;
+  }
+  .settings-row .chevron-icon.open {
+    transform: rotate(-90deg);
+  }
+
+  /* Expanded Settings Inner Area */
+  .settings-subpanel {
+    background: #f2f4f7;
+    border-bottom: 1px solid var(--divider);
+  }
+  .settings-control-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 13px 16px;
+    border-bottom: 1px solid #e1e6ec;
+    gap: 12px;
+  }
+  .settings-control-row:last-child {
+    border-bottom: none;
+  }
+  .control-text {
+    flex: 1;
+    min-width: 0;
+    text-align: right;
+  }
+  .control-label {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--navy);
+    display: block;
+  }
+  .control-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+    display: block;
+  }
+  .control-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .control-inline-input {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .unit-box {
+    display: inline-flex;
+    align-items: center;
+    background: #fff;
+    border: 1px solid #cfd6de;
+    border-radius: 6px;
+    height: 30px;
+    min-width: 78px;
+    padding: 0 8px;
+    direction: ltr;
+    gap: 4px;
+  }
+  .unit-box span.currency {
+    color: #9aa6b2;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .unit-box input {
+    border: none;
+    background: transparent;
+    width: 58px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--navy);
+    outline: none;
+    font-variant-numeric: tabular-nums;
+  }
+  .unit-box.disabled {
+    opacity: 0.5;
+    background: #edf0f3;
+  }
+  .unit-caption {
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .sub-nav-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px 16px;
+    border-bottom: 1px solid #e1e6ec;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--navy);
+    text-align: right;
+  }
+  .sub-nav-row:last-child {
+    border-bottom: none;
+  }
+  .sub-nav-row:active {
+    background: #e7ecf1;
+  }
+
+  /* Custom Switch Toggle (matching screenshot 5 & 6 exact style!) */
+  .switch {
+    position: relative;
+    display: inline-flex;
+    width: 40px;
+    height: 22px;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+  .switch-slider {
+    position: absolute;
+    inset: 3px 0;
+    background: var(--toggle-off-track);
+    border-radius: 999px;
+    transition: background 0.2s ease;
+  }
+  .switch-slider::before {
+    content: "";
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    top: -3px;
+    right: 0;
+    background: var(--toggle-off-thumb);
+    border-radius: 50%;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+    transition: transform 0.2s ease, background 0.2s ease;
+  }
+  .switch input:checked + .switch-slider {
+    background: var(--toggle-on-track);
+  }
+  .switch input:checked + .switch-slider::before {
+    transform: translateX(-18px);
+    background: var(--toggle-on-thumb);
+  }
+
+  /* Sub-screens (Workplaces, Backup, Breaks, Overtime, Funds) */
+  .subscreen {
+    position: absolute;
+    inset: 0;
+    background: var(--bg);
+    z-index: 45;
+    display: flex;
+    flex-direction: column;
+    transform: translateX(-100%);
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+  .subscreen.open {
+    transform: translateX(0);
+    pointer-events: auto;
+  }
+  .subscreen-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px 14px 32px;
+  }
+
+  /* Backup Screen cards (Screenshot 3!) */
+  .backup-hero {
+    background: var(--sky-soft);
+    border: 1px solid var(--sky-border);
+    border-radius: 18px;
+    padding: 20px 18px;
+    text-align: center;
+    box-shadow: var(--shadow);
+    margin-bottom: 20px;
+  }
+  .backup-cloud-circle {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: #fff;
+    color: var(--ocean);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 12px;
+    box-shadow: 0 2px 8px rgba(9, 123, 181, 0.12);
+  }
+  .backup-hero-title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 8px;
+  }
+  .badge-premium {
+    background: #0077b6;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 10px;
+    border-radius: 999px;
+  }
+  .backup-hero p {
+    margin: 0 0 16px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #546575;
+  }
+  .btn-sky {
+    width: 100%;
+    background: var(--sky);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    padding: 12px 18px;
+    border-radius: 12px;
+    box-shadow: 0 3px 10px rgba(54, 194, 255, 0.35);
+    transition: background 0.15s ease, transform 0.1s ease;
+  }
+  .btn-sky:active {
+    background: var(--sky-dark);
+    transform: scale(0.99);
+  }
+  .btn-secondary {
+    width: 100%;
+    background: #fff;
+    color: var(--navy);
+    border: 1px solid var(--divider);
+    font-size: 15px;
+    font-weight: 700;
+    padding: 11px 16px;
+    border-radius: 12px;
+  }
+  .btn-secondary:active {
+    background: #f3f6fa;
+  }
+  .section-mini-label {
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--navy);
+    margin: 0 4px 10px;
+  }
+  .backup-action-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 14px;
+    border-bottom: 1px solid var(--divider);
+    text-align: right;
+  }
+  .backup-action-row:last-child {
+    border-bottom: none;
+  }
+  .backup-action-row:active {
+    background: #f6f9fc;
+  }
+  .blue-icon-circle {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--sky);
+    color: var(--navy);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .backup-row-text {
+    flex: 1;
+    min-width: 0;
+  }
+  .backup-row-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--navy);
+  }
+  .backup-row-sub {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .backup-footer-note {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.5;
+    padding: 10px 6px;
+  }
+
+  /* Workplaces cards (Screenshot 2!) */
+  .wp-card {
+    width: 100%;
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    padding: 15px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    text-align: right;
+  }
+  .wp-card:active {
+    background: #f8fbfd;
+  }
+  .wp-card-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--navy);
+  }
+  .wp-dot-lg {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .wp-add-card {
+    width: 100%;
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    padding: 15px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--navy);
+  }
+  .wp-add-card:active {
+    background: #f3fbf7;
+  }
+  .wp-add-plus {
+    color: var(--green);
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  /* Clock In / New Shift Tab */
+  .clock-hero-card {
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    padding: 24px 18px 22px;
+    text-align: center;
+    margin-bottom: 14px;
+  }
+  .live-clock {
+    font-size: 40px;
+    font-weight: 700;
+    color: var(--navy);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+    line-height: 1.1;
+  }
+  .live-date {
+    font-size: 14px;
+    color: var(--muted);
+    margin-top: 4px;
+    margin-bottom: 22px;
+  }
+  .fingerprint-wrap {
+    position: relative;
+    width: 146px;
+    height: 146px;
+    margin: 0 auto 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .fingerprint-pulse {
+    position: absolute;
+    inset: -8px;
+    border-radius: 50%;
+    border: 3px solid var(--sky);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .fingerprint-wrap.running .fingerprint-pulse {
+    animation: pulseRing 1.8s ease-out infinite;
+  }
+  .fingerprint-btn {
+    width: 132px;
+    height: 132px;
+    border-radius: 50%;
+    background: linear-gradient(155deg, #2b4158 0%, #182a3c 100%);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    box-shadow: 0 10px 26px rgba(24, 42, 60, 0.28);
+    transition: transform 0.14s ease, box-shadow 0.2s ease, background 0.2s ease;
+  }
+  .fingerprint-btn:active {
+    transform: scale(0.95);
+  }
+  .fingerprint-btn.running {
+    background: linear-gradient(155deg, #39c4ff 0%, #097bb5 100%);
+    box-shadow: 0 10px 28px rgba(9, 123, 181, 0.35);
+  }
+  .fingerprint-btn span {
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .active-shift-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 14px 0 16px;
+  }
+  .active-stat-box {
+    background: var(--sky-soft);
+    border: 1px solid var(--sky-border);
+    border-radius: 12px;
+    padding: 10px 8px;
+  }
+  .active-stat-label {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .active-stat-val {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--ocean);
+    font-variant-numeric: tabular-nums;
+    margin-top: 2px;
+  }
+  .btn-danger-outline {
+    width: 100%;
+    padding: 10px;
+    border-radius: 10px;
+    color: var(--red);
+    font-size: 14px;
+    font-weight: 700;
+    background: #fff5f5;
+    margin-top: 8px;
+  }
+
+  /* Bottom Navigation Bar */
+  .bottom-nav {
+    height: var(--nav-h);
+    min-height: var(--nav-h);
+    background: #fff;
+    border-top: 1px solid var(--divider);
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    align-items: center;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    z-index: 50;
+    flex-shrink: 0;
+  }
+  .nav-item {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--navy-soft);
+    transition: color 0.15s ease;
+  }
+  .nav-item.active {
+    color: var(--sky);
+  }
+  .nav-fp-badge {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--navy-soft);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s ease, transform 0.15s ease;
+  }
+  .nav-item.active .nav-fp-badge {
+    background: var(--sky);
+    transform: scale(1.06);
+  }
+  .nav-item.shift-running .nav-fp-badge {
+    box-shadow: 0 0 0 3px rgba(54, 194, 255, 0.35);
+    background: var(--ocean);
+  }
+
+  /* Bottom Sheet & Modal Backdrop */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(12, 32, 50, 0.48);
+    z-index: 100;
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    animation: fadeIn 0.18s ease-out;
+  }
+  .overlay.open {
+    display: flex;
+  }
+  .overlay.center {
+    align-items: center;
+    padding: 18px;
+  }
+
+  /* Export Month Picker Bottom Sheet (Screenshot 1!) */
+  .bottom-sheet {
+    width: 100%;
+    max-height: 74%;
+    background: #fff;
+    border-radius: 22px 22px 0 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 -10px 30px rgba(0,0,0,0.16);
+    animation: sheetUp 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .sheet-handle {
+    width: 38px;
+    height: 4px;
+    border-radius: 99px;
+    background: #cfd6de;
+    margin: 10px auto 6px;
+    flex-shrink: 0;
+  }
+  .sheet-title {
+    text-align: center;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--navy);
+    padding: 8px 16px 12px;
+    border-bottom: 1px solid #f0f3f7;
+    flex-shrink: 0;
+  }
+  .sheet-list {
+    overflow-y: auto;
+    padding: 6px 0 24px;
+  }
+  .sheet-month-item {
+    width: 100%;
+    padding: 14px 24px;
+    text-align: right;
+    font-size: 17px;
+    font-weight: 500;
+    color: var(--navy);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: background 0.12s ease;
+  }
+  .sheet-month-item:hover,
+  .sheet-month-item:active {
+    background: var(--sky-soft);
+    color: var(--ocean);
+  }
+  .sheet-month-meta {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* Dialog Modal */
+  .dialog {
+    width: 100%;
+    max-width: 390px;
+    max-height: 86%;
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    animation: popIn 0.2s ease-out;
+  }
+  .dialog-head {
+    padding: 16px 18px 12px;
+    border-bottom: 1px solid var(--divider);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .dialog-head h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--navy);
+  }
+  .dialog-close {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #f1f5f9;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .dialog-body {
+    padding: 16px 18px;
+    overflow-y: auto;
+  }
+  .dialog-foot {
+    padding: 12px 18px 16px;
+    border-top: 1px solid var(--divider);
+    display: flex;
+    gap: 10px;
+  }
+  .form-group {
+    margin-bottom: 14px;
+  }
+  .form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 6px;
+  }
+  .form-control {
+    width: 100%;
+    border: 1px solid #d2dbe4;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 15px;
+    background: #fff;
+    color: var(--navy);
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .form-control:focus {
+    border-color: var(--sky);
+    box-shadow: 0 0 0 3px rgba(54, 194, 255, 0.2);
+  }
+  .form-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .color-swatches {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 4px 0;
+  }
+  .swatch {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 3px solid transparent;
+    transition: transform 0.12s ease;
+  }
+  .swatch.active {
+    border-color: var(--navy);
+    transform: scale(1.1);
+  }
+  .export-pre {
+    background: #f5f8fb;
+    border: 1px solid var(--divider);
+    border-radius: 12px;
+    padding: 12px;
+    font-size: 13px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    color: var(--navy);
+    margin: 0 0 12px;
+    max-height: 220px;
+    overflow-y: auto;
+  }
+  .action-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  /* Toast Notification */
+  .toast {
+    position: absolute;
+    bottom: 122px;
+    left: 50%;
+    transform: translateX(-50%) translateY(16px);
+    background: rgba(25, 45, 65, 0.94);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    z-index: 200;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    white-space: nowrap;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .hidden { display: none !important; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; } to { opacity: 1; }
+  }
+  @keyframes sheetUp {
+    from { transform: translateY(100%); } to { transform: translateY(0); }
+  }
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); }
+  }
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulseRing {
+    0% { transform: scale(0.94); opacity: 0.7; }
+    100% { transform: scale(1.22); opacity: 0; }
+  }
+
+  /* Print Styles for PDF export */
+  @media print {
+    html, body { background: #fff; overflow: visible; height: auto; }
+    .app-shell { max-width: 100%; box-shadow: none; height: auto; }
+    .app-header, .bottom-nav, .summary-bar, .overlay { display: none !important; }
+    .print-report { display: block !important; padding: 20px; }
+  }
+  .print-report { display: none; }
+</style>
+</head>
+<body>
+
+<div class="app-shell" id="appShell">
+
+  <!-- MAIN HEADER -->
+  <header class="app-header">
+    <div class="header-right">
+      <button class="wp-trigger" id="wpTriggerBtn" aria-label="בחירת מקום עבודה">
+        <span class="wp-dot-ring" id="headerWpDot"></span>
+        <span class="wp-name-clip" id="headerWpName">העבודה שלי</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+      </button>
+    </div>
+
+    <h1 id="headerTitle">המשמרות שלי</h1>
+
+    <div class="header-left" id="headerLeftActions">
+      <button class="header-icon-btn" id="quickAddBtn" title="הוספת משמרת חדשה" aria-label="הוספת משמרת חדשה">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Workplace Dropdown Popover -->
+  <div class="wp-dropdown hidden" id="wpDropdown"></div>
+
+  <!-- MONTH BAR (visible on Shifts tab) -->
+  <div class="month-bar-wrap" id="monthBarWrap">
+    <div class="month-bar-backdrop"></div>
+    <div class="month-bar">
+      <button class="month-arrow" id="prevMonthBtn" aria-label="חודש קודם">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+      </button>
+      <span class="month-bar-title" id="monthBarTitle"></span>
+      <button class="month-arrow" id="nextMonthBtn" aria-label="חודש הבא">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- TAB 1: MY SHIFTS -->
+  <main class="main-content" id="viewShifts"></main>
+
+  <!-- TAB 2: NEW SHIFT (CLOCK IN / OUT) -->
+  <main class="main-content clock-pad hidden" id="viewNewShift"></main>
+
+  <!-- TAB 3: SETTINGS -->
+  <main class="main-content settings-pad hidden" id="viewSettings"></main>
+
+  <!-- FLOATING SUMMARY BAR (Shifts tab only) -->
+  <div class="summary-bar" id="summaryBar" role="button" tabindex="0" aria-label="פתיחת סיכום חודשי">
+    <span class="summary-handle-btn" aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>
+    </span>
+    <span class="summary-bar-title">סך הכל</span>
+    <div class="summary-bar-metrics">
+      <span class="summary-bar-metric">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 14"></polyline></svg>
+        <span id="totalBarHours">0:00</span>
+      </span>
+      <span class="summary-bar-metric">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"></circle><path d="M8.5 15.5V8.5h3a2.2 2.2 0 0 1 0 4.4H9.5"></path><path d="M15.5 8.5v7h-3a2.2 2.2 0 0 1 0-4.4h2"></path></svg>
+        <span id="totalBarPay">0</span>
+      </span>
+    </div>
+  </div>
+
+  <!-- MONTHLY SUMMARY DRAWER (Screenshot 8!) -->
+  <section class="summary-drawer" id="summaryDrawer" aria-hidden="true">
+    <div class="summary-drawer-top">
+      <button class="summary-close-circle" id="summaryCloseBtn" aria-label="סגירת סיכום חודשי">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+      </button>
+      <div style="width:100%; padding: 0 12px;">
+        <div class="summary-month-ribbon" id="summaryRibbonTitle"></div>
+      </div>
+    </div>
+    <div class="summary-scroll" id="summaryDrawerBody"></div>
+  </section>
+
+  <!-- SUB-SCREEN: WORKPLACES (Screenshot 2) -->
+  <section class="subscreen" id="subWorkplaces">
+    <header class="app-header">
+      <div class="header-right">
+        <button class="header-icon-btn" data-close-sub="subWorkplaces" aria-label="חזרה">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        </button>
+      </div>
+      <h1>מקומות עבודה</h1>
+    </header>
+    <div class="subscreen-body" id="workplacesBody"></div>
+  </section>
+
+  <!-- SUB-SCREEN: BACKUP & RESTORE (Screenshot 3) -->
+  <section class="subscreen" id="subBackup">
+    <header class="app-header">
+      <div class="header-right">
+        <button class="header-icon-btn" data-close-sub="subBackup" aria-label="חזרה">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        </button>
+      </div>
+      <h1>גיבוי ושחזור</h1>
+    </header>
+    <div class="subscreen-body" id="backupBody"></div>
+  </section>
+
+  <!-- SUB-SCREEN: BREAKS -->
+  <section class="subscreen" id="subBreaks">
+    <header class="app-header">
+      <div class="header-right">
+        <button class="header-icon-btn" data-close-sub="subBreaks" aria-label="חזרה">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        </button>
+      </div>
+      <h1>הפסקות</h1>
+    </header>
+    <div class="subscreen-body" id="breaksBody"></div>
+  </section>
+
+  <!-- SUB-SCREEN: OVERTIME & RATES -->
+  <section class="subscreen" id="subOvertime">
+    <header class="app-header">
+      <div class="header-right">
+        <button class="header-icon-btn" data-close-sub="subOvertime" aria-label="חזרה">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        </button>
+      </div>
+      <h1>שעות נוספות ותעריפים</h1>
+    </header>
+    <div class="subscreen-body" id="overtimeBody"></div>
+  </section>
+
+  <!-- SUB-SCREEN: FUNDS & PENSION -->
+  <section class="subscreen" id="subFunds">
+    <header class="app-header">
+      <div class="header-right">
+        <button class="header-icon-btn" data-close-sub="subFunds" aria-label="חזרה">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg>
+        </button>
+      </div>
+      <h1>קרנות וקופות גמל</h1>
+    </header>
+    <div class="subscreen-body" id="fundsBody"></div>
+  </section>
+
+  <!-- BOTTOM NAVIGATION BAR -->
+  <nav class="bottom-nav" id="bottomNav">
+    <button class="nav-item active" data-tab="shifts">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="5" width="18" height="14" rx="2.5"></rect><rect x="3" y="8" width="18" height="2.4" fill="#ffffff" opacity="0.9"></rect><rect x="6" y="13" width="4" height="2" rx="1" fill="#ffffff" opacity="0.85"></rect></svg>
+      <span>המשמרות שלי</span>
+    </button>
+
+    <button class="nav-item" data-tab="new" id="navNewShiftBtn">
+      <span class="nav-fp-badge">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 11a2 2 0 0 0-2 2v1a6 6 0 0 0 1 3.5"></path><path d="M14 13a2 2 0 0 0-4 0"></path><path d="M7.5 11a4.5 4.5 0 0 1 9 0v2c0 2.5-.8 4.6-2 6"></path><path d="M5 12a7 7 0 0 1 14 0v1"></path><path d="M12 14c0 2-.5 3.8-1.5 5.2"></path></svg>
+      </span>
+      <span>משמרת חדשה</span>
+    </button>
+
+    <button class="nav-item" data-tab="settings">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M19.4 13c.04-.33.07-.66.07-1s-.03-.67-.07-1l2.11-1.65a.5.5 0 0 0 .12-.64l-2-3.46a.5.5 0 0 0-.61-.22l-2.49 1a7.03 7.03 0 0 0-1.73-1l-.38-2.65A.49.49 0 0 0 14 2h-4a.49.49 0 0 0-.49.42l-.38 2.65c-.63.26-1.21.6-1.73 1l-2.49-1a.5.5 0 0 0-.61.22l-2 3.46a.5.5 0 0 0 .12.64L4.53 11c-.04.33-.07.66-.07 1s.03.67.07 1l-2.11 1.65a.5.5 0 0 0-.12.64l2 3.46c.14.24.43.34.61.22l2.49-1c.52.4 1.1.74 1.73 1l.38 2.65c.04.24.24.42.49.42h4c.25 0 .45-.18.49-.42l.38-2.65c.63-.26 1.21-.6 1.73-1l2.49 1c.22.09.49 0 .61-.22l2-3.46a.5.5 0 0 0-.12-.64L19.4 13ZM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z"></path></svg>
+      <span>הגדרות</span>
+    </button>
+  </nav>
+
+  <!-- EXPORT MONTH BOTTOM SHEET (Screenshot 1!) -->
+  <div class="overlay" id="exportSheetOverlay">
+    <div class="bottom-sheet">
+      <div class="sheet-handle"></div>
+      <div class="sheet-title">בחר חודש לייצוא</div>
+      <div class="sheet-list" id="exportSheetList"></div>
+    </div>
+  </div>
+
+  <!-- GENERIC MODAL OVERLAY -->
+  <div class="overlay center" id="modalOverlay">
+    <div class="dialog" id="modalDialog">
+      <div class="dialog-head">
+        <h3 id="modalTitle">כותרת</h3>
+        <button class="dialog-close" id="modalCloseBtn" aria-label="סגירה">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="dialog-body" id="modalBody"></div>
+      <div class="dialog-foot hidden" id="modalFoot"></div>
+    </div>
+  </div>
+
+  <!-- Hidden file input for JSON import -->
+  <input type="file" id="importFileInput" accept=".json,application/json" class="hidden" />
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Printable Report container -->
+  <div class="print-report" id="printReport"></div>
+</div>
+
+<script>
+(() => {
+  const STORAGE_KEY = 'myshifts_app_state_v1';
+  const SNAPSHOT_KEY = 'myshifts_cloud_snapshot_v1';
+
+  const HE_MONTHS = [
+    'ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני',
+    'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'
+  ];
+  const HE_WEEKDAYS = [
+    'יום ראשון', 'יום שני', 'יום שלישי', 'יום רביעי', 'יום חמישי', 'יום שישי', 'יום שבת'
+  ];
+  const WP_COLORS = ['#36c2ff', '#1fd078', '#f59e0b', '#ef4444', '#6366f1', '#0ea5e9', '#ec4899', '#14b8a6'];
+
+  // 2026 Israeli payroll reference constants
+  const BL_LOWER_CAP = 7522;
+  const TAX_CREDIT_POINT_VALUE = 242; // monthly ILS per credit point
+  const TAX_BRACKETS_MONTHLY = [
+    { upTo: 7010, rate: 0.10 },
+    { upTo: 10060, rate: 0.14 },
+    { upTo: 16150, rate: 0.20 },
+    { upTo: 22440, rate: 0.31 },
+    { upTo: 46690, rate: 0.35 },
+    { upTo: 60130, rate: 0.47 },
+    { upTo: Infinity, rate: 0.50 },
+  ];
+
+  function defaultSettings() {
+    return {
+      hourlyEnabled: true,
+      hourlyWage: 0,
+      monthStartDay: 1,
+      includeTipsInGross: false,
+      travelEnabled: true,
+      travelMonthly: 0,
+      // Breaks
+      breaksEnabled: true,
+      breakMinutes: 30,
+      breakMinShiftHours: 6,
+      // Overtime & Special Rates
+      overtimeEnabled: true,
+      ot1Hours: 8,
+      ot1Mult: 1.25,
+      ot2Hours: 10,
+      ot2Mult: 1.5,
+      shabbatMult: 1.5,
+      shabbatOt1Mult: 1.75,
+      shabbatOt2Mult: 2.0,
+      autoShabbat: true,
+      // Insurance & Taxes
+      niEnabled: true, // ביטוח לאומי + בריאות
+      incomeTaxEnabled: false,
+      creditPoints: 2.25,
+      // Deductions & Funds
+      mealsEnabled: false,
+      mealsMonthly: 0,
+      pensionEnabled: false,
+      pensionPct: 6.0,
+      studyFundEnabled: false,
+      studyFundPct: 2.5,
+      otherDeductionEnabled: false,
+      otherDeductionMonthly: 0,
+    };
+  }
+
+  function uid() {
+    return Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+  }
+
+  function createSeedState() {
+    const wpId = 'wp_main';
+    return {
+      activeTab: 'shifts',
+      currentYear: new Date().getFullYear(),
+      currentMonth: new Date().getMonth(),
+      activeWorkplaceId: wpId,
+      expandedShiftId: null,
+      expandedSettingsSection: null,
+      autoLocalBackup: true,
+      lastBackupAt: null,
+      activeClockShift: null, // { workplaceId, startIso, date, startTime, tip, notes }
+      workplaces: [
+        {
+          id: wpId,
+          name: 'העבודה שלי',
+          color: '#36c2ff',
+          settings: defaultSettings(),
+        }
+      ],
+      shifts: [],
+    };
+  }
+
+  let state = loadState();
+  let liveTimerInterval = null;
+  let wpDropdownOpen = false;
+  let summaryOpen = false;
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.workplaces) && parsed.workplaces.length && Array.isArray(parsed.shifts)) {
+          // ensure all settings keys exist
+          parsed.workplaces.forEach(wp => {
+            wp.settings = { ...defaultSettings(), ...(wp.settings || {}) };
+          });
+          return parsed;
+        }
+      }
+    } catch (e) {
+      console.warn('Failed to load state', e);
+    }
+    return createSeedState();
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (state.autoLocalBackup) {
+        const snap = { ...state, savedAt: new Date().toISOString() };
+        localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(snap));
+        state.lastBackupAt = formatNowShort();
+      }
+    } catch (e) {
+      console.warn('Save failed', e);
+    }
+  }
+
+  function formatNowShort() {
+    const d = new Date();
+    const dd = String(d.getDate()).padStart(2, '0');
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const yyyy = d.getFullYear();
+    const hh = String(d.getHours()).padStart(2, '0');
+    const min = String(d.getMinutes()).padStart(2, '0');
+    return `${dd}/${mm}/${yyyy} ${hh}:${min}`;
+  }
+
+  function getActiveWorkplace() {
+    return state.workplaces.find(w => w.id === state.activeWorkplaceId) || state.workplaces[0];
+  }
+
+  function getSettings() {
+    return getActiveWorkplace().settings;
+  }
+
+  // Time & Math Utilities
+  function parseTimeToMins(t) {
+    if (!t || !t.includes(':')) return 0;
+    const [h, m] = t.split(':').map(Number);
+    return (h || 0) * 60 + (m || 0);
+  }
+
+  function calcShiftDurationMins(start, end) {
+    const s = parseTimeToMins(start);
+    let e = parseTimeToMins(end);
+    if (e < s) e += 24 * 60; // overnight shift support
+    return Math.max(0, e - s);
+  }
+
+  function formatMinsHM(totalMins) {
+    const m = Math.max(0, Math.round(totalMins));
+    const h = Math.floor(m / 60);
+    const rem = m % 60;
+    return `${h}:${String(rem).padStart(2, '0')}`;
+  }
+
+  function fmtMoney(val, showComma = true) {
+    const rounded = Math.round((Number(val) || 0) * 10) / 10;
+    const isInt = Math.abs(rounded - Math.round(rounded)) < 0.001;
+    if (showComma) {
+      return rounded.toLocaleString('en-US', {
+        minimumFractionDigits: isInt ? 0 : 1,
+        maximumFractionDigits: 1,
+      });
+    }
+    return isInt ? String(Math.round(rounded)) : rounded.toFixed(1);
+  }
+
+  function parseDateYMD(ymd) {
+    const [y, m, d] = ymd.split('-').map(Number);
+    return new Date(y, (m || 1) - 1, d || 1);
+  }
+
+  function formatDateYMD(d) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function isSaturday(ymd) {
+    return parseDateYMD(ymd).getDay() === 6;
+  }
+
+  // Exact MyShifts-compatible shift calculation
+  function calcShift(shift, settings) {
+    const durationMins = calcShiftDurationMins(shift.start, shift.end);
+    const wage = settings.hourlyEnabled ? (Number(settings.hourlyWage) || 0) : 0;
+    const isShabbat = Boolean(shift.isShabbat || (settings.autoShabbat && isSaturday(shift.date)));
+
+    const breakApplies = settings.breaksEnabled && !shift.noBreak && durationMins >= (Number(settings.breakMinShiftHours) || 6) * 60;
+    const breakMins = breakApplies ? Math.min(Number(settings.breakMinutes) || 0, durationMins) : 0;
+
+    let regMins = 0, ot1Mins = 0, ot2Mins = 0;
+    if (settings.overtimeEnabled) {
+      const ot1At = (Number(settings.ot1Hours) || 8) * 60;
+      const ot2At = Math.max(ot1At, (Number(settings.ot2Hours) || 10) * 60);
+      regMins = Math.max(Math.min(durationMins, ot1At) - breakMins, 0);
+      ot1Mins = Math.min(Math.max(durationMins - ot1At, 0), ot2At - ot1At);
+      ot2Mins = Math.max(durationMins - ot2At, 0);
+    } else {
+      regMins = Math.max(durationMins - breakMins, 0);
+    }
+
+    const m1 = isShabbat ? (Number(settings.shabbatMult) || 1.5) : 1;
+    const m2 = isShabbat ? (Number(settings.shabbatOt1Mult) || 1.75) : (Number(settings.ot1Mult) || 1.25);
+    const m3 = isShabbat ? (Number(settings.shabbatOt2Mult) || 2.0) : (Number(settings.ot2Mult) || 1.5);
+
+    const basePay = (regMins / 60) * wage * m1 + (ot1Mins / 60) * wage * m2 + (ot2Mins / 60) * wage * m3;
+    const tip = Number(shift.tip) || 0;
+    const displayPay = settings.includeTipsInGross ? basePay + tip : basePay;
+
+    return {
+      durationMins,
+      breakMins,
+      paidMins: regMins + ot1Mins + ot2Mins,
+      regMins,
+      ot1Mins,
+      ot2Mins,
+      isShabbat,
+      basePay,
+      tip,
+      displayPay,
+    };
+  }
+
+  // Billing cycle date range for (year, monthIndex 0-11)
+  function getCycleRange(year, monthIdx, startDay) {
+    const sd = Math.min(28, Math.max(1, parseInt(startDay, 10) || 1));
+    if (sd === 1) {
+      const start = new Date(year, monthIdx, 1);
+      const end = new Date(year, monthIdx + 1, 0);
+      return { start, end };
+    }
+    const start = new Date(year, monthIdx, sd);
+    const end = new Date(year, monthIdx + 1, sd - 1);
+    return { start, end };
+  }
+
+  function getShiftsForMonth(wpId, year, monthIdx, startDay) {
+    const { start, end } = getCycleRange(year, monthIdx, startDay);
+    const startStr = formatDateYMD(start);
+    const endStr = formatDateYMD(end);
+    return state.shifts
+      .filter(s => s.workplaceId === wpId && s.date >= startStr && s.date <= endStr)
+      .sort((a, b) => a.date.localeCompare(b.date) || a.start.localeCompare(b.start));
+  }
+
+  function calcMonthlyTax(gross) {
+    const s = getSettings();
+    let ni = 0; // ביטוח לאומי
+    let health = 0; // ביטוח בריאות
+    let incomeTax = 0;
+
+    if (s.niEnabled && gross > 0) {
+      const lower = Math.min(gross, BL_LOWER_CAP);
+      const upper = Math.max(0, gross - BL_LOWER_CAP);
+      ni = lower * 0.0104 + upper * 0.07;
+      health = lower * 0.0323 + upper * 0.0517;
+    }
+
+    if (s.incomeTaxEnabled && gross > 0) {
+      let prev = 0;
+      let rawTax = 0;
+      for (const b of TAX_BRACKETS_MONTHLY) {
+        if (gross <= prev) break;
+        const taxable = Math.min(gross, b.upTo) - prev;
+        rawTax += taxable * b.rate;
+        prev = b.upTo;
+      }
+      const credit = (Number(s.creditPoints) || 0) * TAX_CREDIT_POINT_VALUE;
+      incomeTax = Math.max(0, rawTax - credit);
+    }
+
+    return { ni, health, incomeTax };
+  }
+
+  function calcMonthSummary(wpId, year, monthIdx) {
+    const wp = state.workplaces.find(w => w.id === wpId) || getActiveWorkplace();
+    const s = wp.settings;
+    const shifts = getShiftsForMonth(wpId, year, monthIdx, s.monthStartDay);
+
+    let totalMins = 0;
+    let basePay = 0;
+    let totalTips = 0;
+    let totalOtMins = 0;
+
+    shifts.forEach(sh => {
+      const c = calcShift(sh, s);
+      totalMins += c.durationMins;
+      basePay += c.basePay;
+      totalTips += c.tip;
+      totalOtMins += c.ot1Mins + c.ot2Mins;
+    });
+
+    const baseRounded = Math.round(basePay * 10) / 10;
+    const tipsInGross = s.includeTipsInGross ? totalTips : 0;
+    const travel = (s.travelEnabled && shifts.length > 0) ? (Number(s.travelMonthly) || 0) : 0;
+    const gross = Math.round((baseRounded + tipsInGross + travel) * 10) / 10;
+
+    const { ni, health, incomeTax } = calcMonthlyTax(gross);
+    const niR = Math.round(ni * 10) / 10;
+    const healthR = Math.round(health); // exact match to screenshot (204)
+    const incomeTaxR = Math.round(incomeTax * 10) / 10;
+
+    const pension = s.pensionEnabled ? Math.round((baseRounded * (Number(s.pensionPct) || 0) / 100) * 10) / 10 : 0;
+    const studyFund = s.studyFundEnabled ? Math.round((baseRounded * (Number(s.studyFundPct) || 0) / 100) * 10) / 10 : 0;
+    const meals = s.mealsEnabled ? (Number(s.mealsMonthly) || 0) : 0;
+    const otherDed = s.otherDeductionEnabled ? (Number(s.otherDeductionMonthly) || 0) : 0;
+
+    const totalDeductions = niR + healthR + incomeTaxR + pension + studyFund + meals + otherDed;
+    const net = Math.round((gross - totalDeductions) * 10) / 10;
+    const avgHours = shifts.length > 0 ? Math.round((totalMins / 60 / shifts.length) * 10) / 10 : 0;
+
+    return {
+      shifts,
+      shiftCount: shifts.length,
+      totalMins,
+      totalOtMins,
+      basePay: baseRounded,
+      totalTips,
+      tipsInGross,
+      travel,
+      gross,
+      ni: niR,
+      health: healthR,
+      incomeTax: incomeTaxR,
+      pension,
+      studyFund,
+      meals,
+      otherDed,
+      net,
+      avgHours,
+    };
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
+  }
+
+  function monthLabel(year, monthIdx) {
+    return `${HE_MONTHS[monthIdx]} ${year}`;
+  }
+
+  // Rendering Functions
+  function renderHeader() {
+    const wp = getActiveWorkplace();
+    document.getElementById('headerWpName').textContent = wp.name;
+    document.getElementById('headerWpDot').style.background = wp.color === '#36c2ff' ? 'transparent' : wp.color;
+    document.getElementById('headerWpDot').style.borderColor = '#fff';
+
+    const titleMap = {
+      shifts: 'המשמרות שלי',
+      new: 'משמרת חדשה',
+      settings: 'הגדרות',
+    };
+    document.getElementById('headerTitle').textContent = titleMap[state.activeTab] || 'המשמרות שלי';
+
+    const showQuickAdd = state.activeTab === 'shifts';
+    document.getElementById('quickAddBtn').classList.toggle('hidden', !showQuickAdd);
+
+    const monthWrap = document.getElementById('monthBarWrap');
+    monthWrap.classList.toggle('hidden', state.activeTab !== 'shifts');
+    document.getElementById('monthBarTitle').textContent = monthLabel(state.currentYear, state.currentMonth);
+
+    const summaryBar = document.getElementById('summaryBar');
+    summaryBar.classList.toggle('hidden', state.activeTab !== 'shifts');
+
+    document.getElementById('viewShifts').classList.toggle('hidden', state.activeTab !== 'shifts');
+    document.getElementById('viewNewShift').classList.toggle('hidden', state.activeTab !== 'new');
+    document.getElementById('viewSettings').classList.toggle('hidden', state.activeTab !== 'settings');
+
+    document.querySelectorAll('.nav-item').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.tab === state.activeTab);
+    });
+    document.getElementById('navNewShiftBtn').classList.toggle('shift-running', Boolean(state.activeClockShift));
+
+    if (state.activeTab !== 'shifts' && summaryOpen) {
+      closeSummary();
+    }
+  }
+
+  function renderWpDropdown() {
+    const dd = document.getElementById('wpDropdown');
+    if (!wpDropdownOpen) {
+      dd.classList.add('hidden');
+      return;
+    }
+    dd.classList.remove('hidden');
+    dd.innerHTML = state.workplaces.map(wp => `
+      <button class="wp-dropdown-item ${wp.id === state.activeWorkplaceId ? 'active' : ''}" data-select-wp="${wp.id}">
+        <span style="display:flex;align-items:center;gap:8px;">
+          <span class="wp-dot" style="background:${wp.color}"></span>
+          <span>${escapeHtml(wp.name)}</span>
+        </span>
+        ${wp.id === state.activeWorkplaceId ? '<span style="font-size:12px;color:#097bb5;">פעיל</span>' : ''}
+      </button>
+    `).join('') + `
+      <button class="wp-dropdown-item" data-open-wp-sub="1" style="color:#097bb5;">
+        <span>ניהול מקומות עבודה...</span>
+        <span>+</span>
+      </button>
+    `;
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function renderShifts() {
+    const wp = getActiveWorkplace();
+    const s = wp.settings;
+    const sum = calcMonthSummary(wp.id, state.currentYear, state.currentMonth);
+    const container = document.getElementById('viewShifts');
+
+    // Update bottom bar
+    document.getElementById('totalBarHours').textContent = formatMinsHM(sum.totalMins);
+    document.getElementById('totalBarPay').textContent = fmtMoney(sum.gross, false);
+
+    if (sum.shifts.length === 0) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="3"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+          </div>
+          <h3>אין משמרות ב${monthLabel(state.currentYear, state.currentMonth)}</h3>
+          <p>לחץ על + למעלה או עבור לטאב "משמרת חדשה" כדי להוסיף משמרת ראשונה.</p>
+          <button class="btn-sky" id="emptyAddShiftBtn" style="max-width:220px;">+ הוספת משמרת</button>
+        </div>
+      `;
+      document.getElementById('emptyAddShiftBtn').addEventListener('click', () => openAddShiftModal());
+      renderSummaryDrawer(sum);
+      return;
+    }
+
+    const html = sum.shifts.map(sh => {
+      const c = calcShift(sh, s);
+      const dt = parseDateYMD(sh.date);
+      const dayNum = dt.getDate();
+      const weekday = HE_WEEKDAYS[dt.getDay()];
+      const isExp = state.expandedShiftId === sh.id;
+
+      return `
+        <article class="shift-card ${isExp ? 'expanded' : ''}" data-shift-id="${sh.id}">
+          <button class="shift-head" data-toggle-shift="${sh.id}" aria-expanded="${isExp}">
+            <div class="shift-day-col">
+              <div class="shift-day-badge ${c.isShabbat ? 'shabbat' : ''}">
+                ${dayNum}
+                ${c.isShabbat ? '<span class="shift-badge-tag">שבת</span>' : ''}
+              </div>
+              <span class="shift-weekday">${weekday}</span>
+            </div>
+
+            <div class="shift-metrics">
+              <span class="metric-pill">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 15 14"></polyline></svg>
+                <span>${formatMinsHM(c.durationMins)} שעות</span>
+              </span>
+              <span class="metric-pill">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"></circle><path d="M8.5 15.5V8.5h3a2.2 2.2 0 0 1 0 4.4H9.5"></path><path d="M15.5 8.5v7h-3a2.2 2.2 0 0 1 0-4.4h2"></path></svg>
+                <span dir="ltr">${fmtMoney(c.displayPay, false)}₪</span>
+              </span>
+            </div>
+
+            <span class="chevron-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            </span>
+          </button>
+
+          ${isExp ? `
+            <div class="shift-body">
+              <div class="shift-field-row">
+                <label class="shift-field-label" for="st_${sh.id}">זמן כניסה</label>
+                <input class="shift-field-input" id="st_${sh.id}" type="time" value="${sh.start}" />
+              </div>
+              <div class="shift-field-row">
+                <label class="shift-field-label" for="en_${sh.id}">זמן יציאה</label>
+                <input class="shift-field-input" id="en_${sh.id}" type="time" value="${sh.end}" />
+              </div>
+              <div class="shift-field-row">
+                <label class="shift-field-label" for="tp_${sh.id}">טיפ</label>
+                <input class="shift-field-input" id="tp_${sh.id}" type="number" step="0.5" min="0" value="${sh.tip || 0}" inputmode="decimal" />
+              </div>
+              <div class="shift-notes-row">
+                <label class="shift-field-label" for="nt_${sh.id}">הערות</label>
+                <textarea class="shift-notes-input" id="nt_${sh.id}" placeholder="הוסף הערה למשמרת...">${escapeHtml(sh.notes || '')}</textarea>
+              </div>
+              <div class="shift-extra-toggles">
+                <button type="button" class="chip-toggle ${sh.isShabbat ? 'on' : ''}" data-toggle-flag="isShabbat" data-flag-id="${sh.id}">
+                  <span>★</span> תעריף שבת/חג (${Math.round((s.shabbatMult || 1.5)*100)}%)
+                </button>
+                <button type="button" class="chip-toggle ${sh.noBreak ? 'on' : ''}" data-toggle-flag="noBreak" data-flag-id="${sh.id}">
+                  ללא הפסקה
+                </button>
+              </div>
+              <div class="shift-calc-hint">
+                <span>רגיל: ${formatMinsHM(c.regMins)}</span>
+                ${c.ot1Mins > 0 ? `<span>${Math.round(s.ot1Mult*100)}%: ${formatMinsHM(c.ot1Mins)}</span>` : ''}
+                ${c.ot2Mins > 0 ? `<span>${Math.round(s.ot2Mult*100)}%: ${formatMinsHM(c.ot2Mins)}</span>` : ''}
+                ${c.breakMins > 0 ? `<span>הפסקה: -${c.breakMins} דק'</span>` : ''}
+              </div>
+              <div class="shift-actions">
+                <button class="shift-action-btn save" data-save-shift="${sh.id}">עדכן</button>
+                <button class="shift-action-btn delete" data-delete-shift="${sh.id}">מחק</button>
+              </div>
+            </div>
+          ` : ''}
+        </article>
+      `;
+    }).join('');
+
+    container.innerHTML = `<div class="shift-list">${html}</div>`;
+    renderSummaryDrawer(sum);
+  }
+
+  function renderSummaryDrawer(sum) {
+    document.getElementById('summaryRibbonTitle').textContent = monthLabel(state.currentYear, state.currentMonth);
+    const body = document.getElementById('summaryDrawerBody');
+
+    const grossRows = [
+      { label: 'שכר בסיס', val: sum.basePay, sign: '+' },
+    ];
+    if (sum.tipsInGross > 0) {
+      grossRows.push({ label: 'טיפים', val: sum.tipsInGross, sign: '+' });
+    }
+    if (sum.travel > 0) {
+      grossRows.push({ label: 'נסיעות', val: sum.travel, sign: '+' });
+    }
+
+    const netRows = [];
+    if (sum.ni > 0) netRows.push({ label: 'ביטוח לאומי', val: sum.ni, sign: '-' });
+    if (sum.health > 0) netRows.push({ label: 'ביטוח בריאות', val: sum.health, sign: '-' });
+    if (sum.incomeTax > 0) netRows.push({ label: 'מס הכנסה', val: sum.incomeTax, sign: '-' });
+    if (sum.pension > 0) netRows.push({ label: `קרן פנסיה (${getSettings().pensionPct}%)`, val: sum.pension, sign: '-' });
+    if (sum.studyFund > 0) netRows.push({ label: `קרן השתלמות (${getSettings().studyFundPct}%)`, val: sum.studyFund, sign: '-' });
+    if (sum.meals > 0) netRows.push({ label: 'ארוחות', val: sum.meals, sign: '-' });
+    if (sum.otherDed > 0) netRows.push({ label: 'ניכוי נוסף', val: sum.otherDed, sign: '-' });
+
+    body.innerHTML = `
+      <div class="summary-sec-head">
+        <h2>שכר ברוטו</h2>
+        <span class="summary-underline green"></span>
+      </div>
+      <div class="summary-card">
+        ${grossRows.map(r => `
+          <div class="summary-row">
+            <span>${r.label}</span>
+            <span class="summary-val">
+              <span class="sign-plus">+</span>
+              <span>₪ ${fmtMoney(r.val)}</span>
+            </span>
+          </div>
+        `).join('')}
+        <div class="summary-row total">
+          <span>סך הכל ברוטו</span>
+          <span class="summary-val">₪ ${fmtMoney(sum.gross)}</span>
+        </div>
+      </div>
+
+      <div class="summary-sec-head">
+        <h2>שכר נטו</h2>
+        <span class="summary-underline red"></span>
+      </div>
+      <div class="summary-card">
+        ${netRows.length === 0 ? `
+          <div class="summary-row">
+            <span style="color:var(--muted)">אין ניכויים פעילים</span>
+            <span class="summary-val">₪ 0</span>
+          </div>
+        ` : netRows.map(r => `
+          <div class="summary-row">
+            <span>${r.label}</span>
+            <span class="summary-val">
+              <span class="sign-minus">−</span>
+              <span>₪ ${fmtMoney(r.val)}</span>
+            </span>
+          </div>
+        `).join('')}
+        <div class="summary-row total">
+          <span>סך הכל נטו</span>
+          <span class="summary-val">₪ ${fmtMoney(sum.net)}</span>
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <div class="summary-row">
+          <span>סך הכל משמרות</span>
+          <span class="summary-val">${sum.shiftCount}</span>
+        </div>
+        <div class="summary-row">
+          <span>סך הכל שעות</span>
+          <span class="summary-val">${formatMinsHM(sum.totalMins)}</span>
+        </div>
+        ${sum.totalOtMins > 0 ? `
+          <div class="summary-row">
+            <span>שעות נוספות</span>
+            <span class="summary-val">${formatMinsHM(sum.totalOtMins)}</span>
+          </div>
+        ` : ''}
+        <div class="summary-row">
+          <span>ממוצע שעות למשמרת</span>
+          <span class="summary-val">${sum.avgHours}</span>
+        </div>
+        ${!getSettings().includeTipsInGross && sum.totalTips > 0 ? `
+          <div class="summary-row">
+            <span>טיפים (לא כלול בברוטו)</span>
+            <span class="summary-val">₪ ${fmtMoney(sum.totalTips)}</span>
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }
+
+  function renderNewShift() {
+    const container = document.getElementById('viewNewShift');
+    const wp = getActiveWorkplace();
+    const active = state.activeClockShift;
+    const now = new Date();
+    const timeStr = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+    const dateStr = `${HE_WEEKDAYS[now.getDay()]}, ${now.getDate()} ב${HE_MONTHS[now.getMonth()]} ${now.getFullYear()}`;
+
+    let elapsedStr = '00:00:00';
+    let estPay = 0;
+    if (active) {
+      const diffSec = Math.max(0, Math.floor((Date.now() - new Date(active.startIso).getTime()) / 1000));
+      const hh = Math.floor(diffSec / 3600);
+      const mm = Math.floor((diffSec % 3600) / 60);
+      const ss = diffSec % 60;
+      elapsedStr = `${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}`;
+      const dummyEndDate = new Date(new Date(active.startIso).getTime() + diffSec * 1000);
+      const endHHMM = `${String(dummyEndDate.getHours()).padStart(2,'0')}:${String(dummyEndDate.getMinutes()).padStart(2,'0')}`;
+      const c = calcShift({ date: active.date, start: active.startTime, end: endHHMM, tip: active.tip || 0, isShabbat: false, noBreak: false }, wp.settings);
+      estPay = c.displayPay;
+      if (diffSec < 60 && wp.settings.hourlyEnabled) {
+        estPay = (diffSec / 3600) * wp.settings.hourlyWage;
+      }
+    }
+
+    container.innerHTML = `
+      <div class="clock-hero-card">
+        <div class="live-clock" id="liveClockReadout">${timeStr}</div>
+        <div class="live-date">${dateStr} · ${escapeHtml(wp.name)}</div>
+
+        <div class="fingerprint-wrap ${active ? 'running' : ''}">
+          <span class="fingerprint-pulse"></span>
+          <button class="fingerprint-btn ${active ? 'running' : ''}" id="clockToggleBtn">
+            <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+              <path d="M12 10a2.5 2.5 0 0 0-2.5 2.5v1c0 2.5-.6 4.5-1.5 6.2"></path>
+              <path d="M14.5 12.5a2.5 2.5 0 0 0-5 0"></path>
+              <path d="M7.2 10.5a5 5 0 0 1 9.6 0v2.5c0 2.8-.9 5.2-2.2 7"></path>
+              <path d="M4.5 12a7.5 7.5 0 0 1 15 0v1.5c0 1.8-.3 3.4-.9 4.8"></path>
+              <path d="M12 13.5c0 2.3-.5 4.4-1.6 6.2"></path>
+              <path d="M8.5 5.2a8 8 0 0 1 7 0"></path>
+            </svg>
+            <span>${active ? 'סיום משמרת' : 'כניסה למשמרת'}</span>
+          </button>
+        </div>
+
+        ${active ? `
+          <div style="font-size:13px;color:var(--ocean);font-weight:700;margin-bottom:4px;">משמרת פעילה מאז ${active.startTime}</div>
+          <div class="active-shift-stats">
+            <div class="active-stat-box">
+              <div class="active-stat-label">זמן שחלף</div>
+              <div class="active-stat-val" id="liveElapsedReadout">${elapsedStr}</div>
+            </div>
+            <div class="active-stat-box">
+              <div class="active-stat-label">שכר משוער</div>
+              <div class="active-stat-val" id="liveEstPayReadout">₪${fmtMoney(estPay, false)}</div>
+            </div>
+          </div>
+          <div class="form-row-2" style="text-align:right;margin-top:6px;">
+            <div class="form-group" style="margin-bottom:8px;">
+              <label for="liveTipInput">טיפ (₪)</label>
+              <input class="form-control" id="liveTipInput" type="number" min="0" step="1" value="${active.tip || ''}" placeholder="0" />
+            </div>
+            <div class="form-group" style="margin-bottom:8px;">
+              <label for="liveStartInput">שעת התחלה</label>
+              <input class="form-control" id="liveStartInput" type="time" value="${active.startTime}" />
+            </div>
+          </div>
+          <div class="form-group" style="text-align:right;margin-bottom:10px;">
+            <label for="liveNoteInput">הערות למשמרת</label>
+            <input class="form-control" id="liveNoteInput" type="text" value="${escapeHtml(active.notes || '')}" placeholder="לדוגמה: משמרת ערב..." />
+          </div>
+          <button class="btn-sky" id="finishShiftBtn">שמירה וסיום משמרת</button>
+          <button class="btn-danger-outline" id="cancelActiveShiftBtn">ביטול משמרת פעילה</button>
+        ` : `
+          <p style="margin:0;font-size:14px;color:var(--muted);">לחץ על טביעת האצבע להתחלת מדידת משמרת בזמן אמת.<br/>השעון ממשיך לרוץ גם אם סוגרים את האפליקציה.</p>
+        `}
+      </div>
+
+      <div class="card" style="padding:16px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <h3 style="margin:0;font-size:16px;font-weight:700;color:var(--navy);">הוספת משמרת ידנית</h3>
+          <span style="font-size:12px;color:var(--muted);">${escapeHtml(wp.name)}</span>
+        </div>
+        <div class="form-group">
+          <label for="manDate">תאריך</label>
+          <input class="form-control" id="manDate" type="date" value="${formatDateYMD(now)}" />
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="manStart">זמן כניסה</label>
+            <input class="form-control" id="manStart" type="time" value="08:00" />
+          </div>
+          <div class="form-group">
+            <label for="manEnd">זמן יציאה</label>
+            <input class="form-control" id="manEnd" type="time" value="16:30" />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="manTip">טיפ (₪)</label>
+            <input class="form-control" id="manTip" type="number" min="0" step="1" placeholder="0" />
+          </div>
+          <div class="form-group">
+            <label style="visibility:hidden;">שבת</label>
+            <label style="display:flex;align-items:center;gap:8px;height:42px;cursor:pointer;font-weight:600;font-size:14px;">
+              <input type="checkbox" id="manShabbat" style="width:18px;height:18px;accent-color:var(--sky);" />
+              תעריף שבת/חג
+            </label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="manNote">הערות</label>
+          <input class="form-control" id="manNote" type="text" placeholder="אופציונלי..." />
+        </div>
+        <button class="btn-sky" id="manualSaveBtn">+ שמירת משמרת</button>
+      </div>
+    `;
+
+    // Bind events
+    document.getElementById('clockToggleBtn').addEventListener('click', () => {
+      if (!state.activeClockShift) {
+        const d = new Date();
+        const st = `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+        state.activeClockShift = {
+          workplaceId: wp.id,
+          startIso: d.toISOString(),
+          date: formatDateYMD(d),
+          startTime: st,
+          tip: 0,
+          notes: '',
+        };
+        saveState();
+        showToast('המשמרת התחילה בהצלחה!');
+        renderAll();
+      } else {
+        completeActiveShift();
+      }
+    });
+
+    if (active) {
+      document.getElementById('finishShiftBtn').addEventListener('click', completeActiveShift);
+      document.getElementById('cancelActiveShiftBtn').addEventListener('click', () => {
+        openConfirmModal('ביטול משמרת פעילה', 'לבטל את המשמרת הפעילה ללא שמירה?', 'בטל משמרת', true, () => {
+          state.activeClockShift = null;
+          saveState();
+          showToast('המשמרת הפעילה בוטלה');
+          renderAll();
+        });
+      });
+      document.getElementById('liveTipInput').addEventListener('input', e => {
+        state.activeClockShift.tip = Number(e.target.value) || 0;
+        saveState();
+      });
+      document.getElementById('liveNoteInput').addEventListener('input', e => {
+        state.activeClockShift.notes = e.target.value;
+        saveState();
+      });
+      document.getElementById('liveStartInput').addEventListener('change', e => {
+        if (e.target.value) {
+          state.activeClockShift.startTime = e.target.value;
+          const [hh, mm] = e.target.value.split(':').map(Number);
+          const d = parseDateYMD(state.activeClockShift.date);
+          d.setHours(hh, mm, 0, 0);
+          state.activeClockShift.startIso = d.toISOString();
+          saveState();
+        }
+      });
+    }
+
+    document.getElementById('manualSaveBtn').addEventListener('click', () => {
+      const date = document.getElementById('manDate').value;
+      const start = document.getElementById('manStart').value;
+      const end = document.getElementById('manEnd').value;
+      const tip = Number(document.getElementById('manTip').value) || 0;
+      const isShabbat = document.getElementById('manShabbat').checked;
+      const notes = document.getElementById('manNote').value.trim();
+      if (!date || !start || !end) {
+        showToast('נא למלא תאריך, כניסה ויציאה');
+        return;
+      }
+      addShiftAndNavigate({ workplaceId: wp.id, date, start, end, tip, isShabbat, notes, noBreak: false });
+    });
+  }
+
+  function completeActiveShift() {
+    const active = state.activeClockShift;
+    if (!active) return;
+    const now = new Date();
+    const endTime = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+    const newShift = {
+      id: uid(),
+      workplaceId: active.workplaceId,
+      date: active.date,
+      start: active.startTime,
+      end: endTime === active.startTime ? addMinutesHHMM(endTime, 1) : endTime,
+      tip: Number(active.tip) || 0,
+      notes: (active.notes || '').trim(),
+      isShabbat: false,
+      noBreak: false,
+    };
+    state.activeClockShift = null;
+    addShiftAndNavigate(newShift);
+  }
+
+  function addMinutesHHMM(hhmm, delta) {
+    const m = (parseTimeToMins(hhmm) + delta + 1440) % 1440;
+    return `${String(Math.floor(m / 60)).padStart(2,'0')}:${String(m % 60).padStart(2,'0')}`;
+  }
+
+  function addShiftAndNavigate(shift) {
+    const newSh = { id: uid(), ...shift };
+    state.shifts.push(newSh);
+    const d = parseDateYMD(newSh.date);
+    state.currentYear = d.getFullYear();
+    state.currentMonth = d.getMonth();
+    state.activeWorkplaceId = newSh.workplaceId;
+    state.activeTab = 'shifts';
+    state.expandedShiftId = newSh.id;
+    saveState();
+    showToast('המשמרת נשמרה בהצלחה');
+    renderAll();
+  }
+
+  function startLiveClock() {
+    clearInterval(liveTimerInterval);
+    liveTimerInterval = setInterval(() => {
+      if (state.activeTab !== 'new') return;
+      const clockEl = document.getElementById('liveClockReadout');
+      if (clockEl) {
+        const now = new Date();
+        clockEl.textContent = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}:${String(now.getSeconds()).padStart(2,'0')}`;
+      }
+      const active = state.activeClockShift;
+      if (active) {
+        const diffSec = Math.max(0, Math.floor((Date.now() - new Date(active.startIso).getTime()) / 1000));
+        const hh = Math.floor(diffSec / 3600);
+        const mm = Math.floor((diffSec % 3600) / 60);
+        const ss = diffSec % 60;
+        const elap = document.getElementById('liveElapsedReadout');
+        if (elap) elap.textContent = `${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}`;
+        const payEl = document.getElementById('liveEstPayReadout');
+        if (payEl) {
+          const wp = state.workplaces.find(w => w.id === active.workplaceId) || getActiveWorkplace();
+          const dummyEndDate = new Date(new Date(active.startIso).getTime() + diffSec * 1000);
+          const endHHMM = `${String(dummyEndDate.getHours()).padStart(2,'0')}:${String(dummyEndDate.getMinutes()).padStart(2,'0')}`;
+          let est = calcShift({ date: active.date, start: active.startTime, end: endHHMM, tip: active.tip || 0, isShabbat: false, noBreak: false }, wp.settings).displayPay;
+          if (diffSec < 60 && wp.settings.hourlyEnabled) est = (diffSec / 3600) * wp.settings.hourlyWage;
+          payEl.textContent = `₪${fmtMoney(est, false)}`;
+        }
+      }
+    }, 1000);
+  }
+
+  function monthStartSubtitle(day) {
+    const d = Math.min(28, Math.max(1, parseInt(day, 10) || 1));
+    if (d === 1) return 'מה-1 לחודש עד סוף החודש';
+    return `מה-${d} לחודש עד ה-${d - 1} בחודש הבא`;
+  }
+
+  function chevronLeftSvg(cls = '') {
+    return `<span class="chevron-icon ${cls}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg></span>`;
+  }
+
+  function renderSettings() {
+    const s = getSettings();
+    const exp = state.expandedSettingsSection;
+    const container = document.getElementById('viewSettings');
+
+    container.innerHTML = `
+      <!-- Premium Banner -->
+      <button class="premium-banner" id="premiumBannerBtn">
+        <div class="premium-banner-right">
+          <span class="crown-circle">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M3 18l-1-10 5.5 4L12 5l4.5 7L22 8l-1 10H3zm1 2h16v2H4v-2z"></path></svg>
+          </span>
+          <span class="premium-title">פרימיום <span class="premium-price">· ₪6.90 לחודש</span></span>
+        </div>
+        ${chevronLeftSvg()}
+      </button>
+
+      <!-- Group 1: Payroll Settings Accordions -->
+      <div class="settings-group">
+        <!-- 1. הגדרות שכר -->
+        <button class="settings-row" data-acc="wage">
+          <span>הגדרות שכר</span>
+          ${chevronLeftSvg(exp === 'wage' ? 'open' : '')}
+        </button>
+        ${exp === 'wage' ? `
+          <div class="settings-subpanel">
+            <div class="settings-control-row">
+              <div class="control-text">
+                <span class="control-label">שכר שעתי</span>
+                <div class="control-inline-input" style="margin-top:8px;">
+                  <div class="unit-box ${!s.hourlyEnabled ? 'disabled' : ''}">
+                    <span class="currency">₪</span>
+                    <input type="number" step="0.1" min="0" data-setting="hourlyWage" value="${s.hourlyWage}" ${!s.hourlyEnabled ? 'disabled' : ''} />
+                  </div>
+                </div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" data-setting-toggle="hourlyEnabled" ${s.hourlyEnabled ? 'checked' : ''} />
+                <span class="switch-slider"></span>
+              </label>
+            </div>
+
+            <div class="settings-control-row">
+              <div class="control-text">
+                <span class="control-label">תחילת חודש עבודה</span>
+                <span class="control-sub" id="monthStartSub">${monthStartSubtitle(s.monthStartDay)}</span>
+              </div>
+              <div class="unit-box" style="min-width:68px;">
+                <input type="number" min="1" max="28" step="1" data-setting="monthStartDay" value="${s.monthStartDay}" />
+              </div>
+            </div>
+
+            <div class="settings-control-row">
+              <div class="control-text">
+                <span class="control-label">טיפ</span>
+                <span class="control-sub">האם להחשיב את הטיפים בחישוב הברוטו</span>
+              </div>
+              <label class="switch">
+                <input type="checkbox" data-setting-toggle="includeTipsInGross" ${s.includeTipsInGross ? 'checked' : ''} />
+                <span class="switch-slider"></span>
+              </label>
+            </div>
+
+            <div class="settings-control-row">
+              <div class="control-text">
+                <span class="control-label">נסיעות</span>
+                <div class="control-inline-input" style="margin-top:8px;">
+                  <div class="unit-box ${!s.travelEnabled ? 'disabled' : ''}">
+                    <span class="currency">₪</span>
+                    <input type="number" step="1" min="0" data-setting="travelMonthly" value="${s.travelMonthly}" ${!s.travelEnabled ? 'disabled' : ''} />
+                  </div>
+                  <span class="unit-caption">בחודש</span>
+                </div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" data-setting-toggle="travelEnabled" ${s.travelEnabled ? 'checked' : ''} />
+                <span class="switch-slider"></span>
+              </label>
+            </div>
+
+            <button class="sub-nav-row" data-open-sub="subBreaks">
+              <span>הפסקות</span>
+              ${chevronLeftSvg()}
+            </button>
+            <button class="sub-nav-row" data-open-sub="subOvertime">
+              <span>שעות נוספות ותעריפים</span>
+              ${chevronLeftSvg()}
+            </button>
+          </div>
+        ` : ''}
+
+        <!-- 2. ביטוח ומיסים -->
+        <button class="settings-row" data-acc="tax">
+          <span>ביטוח ומיסים</span>
+          ${chevronLeftSvg(exp === 'tax' ? 'open' : '')}
+        </button>
+        ${exp === 'tax' ? `
+          <div class="settings-subpanel">
+            <div class="settings-control-row">
+              <div class="control-text">
+                <span class="control-label">ביטוח לאומי וביטוח בריאות</span>
+                <span class="control-sub">חישוב מדרגות חוקיות (1.04% + 3.23% עד ₪7,522)</span>
+              </div>
+              <label class="switch">
+                <input type="checkbox" data-setting-toggle="niEnabled" ${s.niEnabled ? 'checked' : ''} />
+                <span class="switch-slider"></span>
+              </label>
+            </div>
+
+            <div class="settings-control-row">
+              <div class="control-text">
+                <span class="control-label">מס הכנסה</span>
+                <div class="control-inline-input" style="margin-top:8px;">
+                  <div class="unit-box ${!s.incomeTaxEnabled ? 'disabled' : ''}">
+                    <input type="number" step="0.25" min="0" data-setting="creditPoints" value="${s.creditPoints}" ${!s.incomeTaxEnabled ? 'disabled' : ''} />
+                  </div>
+                  <span class="unit-caption">נקודות זיכוי</span>
+                </div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" data-setting-toggle="incomeTaxEnabled" ${s.incomeTaxEnabled ? 'checked' : ''} />
+                <span class="switch-slider"></span>
+              </label>
+            </div>
+          </div>
+        ` : ''}
+
+        <!-- 3. ניכויים והפרשות -->
+        <button class="settings-row" data-acc="deductions">
+          <span>ניכויים והפרשות</span>
+          ${chevronLeftSvg(exp === 'deductions' ? 'open' : '')}
+        </button>
+        ${exp === 'deductions' ? `
+          <div class="settings-subpanel">
+            <button class="sub-nav-row" data-open-sub="subFunds">
+              <span>קרנות וקופות גמל</span>
+              ${chevronLeftSvg()}
+            </button>
+
+            <div class="settings-control-row">
+              <div class="control-text">
+                <span class="control-label">ארוחות</span>
+                <div class="control-inline-input" style="margin-top:8px;">
+                  <div class="unit-box ${!s.mealsEnabled ? 'disabled' : ''}">
+                    <span class="currency">₪</span>
+                    <input type="number" step="1" min="0" data-setting="mealsMonthly" value="${s.mealsMonthly}" ${!s.mealsEnabled ? 'disabled' : ''} />
+                  </div>
+                  <span class="unit-caption">בחודש</span>
+                </div>
+              </div>
+              <label class="switch">
+                <input type="checkbox" data-setting-toggle="mealsEnabled" ${s.mealsEnabled ? 'checked' : ''} />
+                <span class="switch-slider"></span>
+              </label>
+            </div>
+          </div>
+        ` : ''}
+      </div>
+
+      <!-- Group 2: App actions -->
+      <div class="settings-group">
+        <button class="settings-row" data-open-sub="subBackup">
+          <span>גיבוי ושחזור</span>
+          ${chevronLeftSvg()}
+        </button>
+        <button class="settings-row" data-open-sub="subWorkplaces">
+          <span>מקומות עבודה</span>
+          ${chevronLeftSvg()}
+        </button>
+        <button class="settings-row" id="openExportBtn">
+          <span>ייצוא</span>
+          ${chevronLeftSvg()}
+        </button>
+        <button class="settings-row" id="shareAppBtn">
+          <span>שתף</span>
+          ${chevronLeftSvg()}
+        </button>
+        <button class="settings-row" id="aboutAppBtn">
+          <span>אודות</span>
+          ${chevronLeftSvg()}
+        </button>
+        <button class="settings-row" id="contactAppBtn">
+          <span>צור קשר</span>
+          ${chevronLeftSvg()}
+        </button>
+      </div>
+    `;
+
+    // Bind accordion toggles
+    container.querySelectorAll('[data-acc]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const k = btn.dataset.acc;
+        state.expandedSettingsSection = state.expandedSettingsSection === k ? null : k;
+        renderSettings();
+      });
+    });
+
+    // Bind numeric setting inputs
+    container.querySelectorAll('[data-setting]').forEach(inp => {
+      inp.addEventListener('change', () => {
+        const key = inp.dataset.setting;
+        let val = parseFloat(inp.value);
+        if (isNaN(val) || val < 0) val = 0;
+        if (key === 'monthStartDay') val = Math.min(28, Math.max(1, Math.round(val)));
+        getSettings()[key] = val;
+        if (key === 'monthStartDay') {
+          const subEl = document.getElementById('monthStartSub');
+          if (subEl) subEl.textContent = monthStartSubtitle(val);
+        }
+        saveState();
+        showToast('ההגדרה עודכנה');
+      });
+    });
+
+    // Bind toggle switches
+    container.querySelectorAll('[data-setting-toggle]').forEach(chk => {
+      chk.addEventListener('change', () => {
+        getSettings()[chk.dataset.settingToggle] = chk.checked;
+        saveState();
+        renderSettings();
+      });
+    });
+
+    // Bind sub-screens
+    container.querySelectorAll('[data-open-sub]').forEach(btn => {
+      btn.addEventListener('click', () => openSubscreen(btn.dataset.openSub));
+    });
+
+    document.getElementById('premiumBannerBtn').addEventListener('click', openPremiumModal);
+    document.getElementById('openExportBtn').addEventListener('click', openExportMonthSheet);
+    document.getElementById('shareAppBtn').addEventListener('click', shareApp);
+    document.getElementById('aboutAppBtn').addEventListener('click', openAboutModal);
+    document.getElementById('contactAppBtn').addEventListener('click', openContactModal);
+  }
+
+  // Sub-screens rendering
+  function openSubscreen(id) {
+    if (id === 'subWorkplaces') renderWorkplacesSub();
+    if (id === 'subBackup') renderBackupSub();
+    if (id === 'subBreaks') renderBreaksSub();
+    if (id === 'subOvertime') renderOvertimeSub();
+    if (id === 'subFunds') renderFundsSub();
+    document.getElementById(id).classList.add('open');
+  }
+
+  function closeSubscreen(id) {
+    document.getElementById(id).classList.remove('open');
+    renderAll();
+  }
+
+  function renderWorkplacesSub() {
+    const body = document.getElementById('workplacesBody');
+    body.innerHTML = `
+      ${state.workplaces.map(wp => `
+        <button class="wp-card" data-edit-wp="${wp.id}">
+          <span class="wp-card-right">
+            <span class="wp-dot-lg" style="background:${wp.color}"></span>
+            <span>${escapeHtml(wp.name)}</span>
+            ${wp.id === state.activeWorkplaceId ? '<span style="font-size:11px;background:#eaf7ff;color:#097bb5;padding:2px 8px;border-radius:99px;">פעיל</span>' : ''}
+          </span>
+          ${chevronLeftSvg()}
+        </button>
+      `).join('')}
+
+      <button class="wp-add-card" id="addWorkplaceBtn">
+        <span class="wp-add-plus">+</span>
+        <span>הוספת מקום עבודה</span>
+      </button>
+    `;
+
+    body.querySelectorAll('[data-edit-wp]').forEach(btn => {
+      btn.addEventListener('click', () => openWorkplaceModal(btn.dataset.editWp));
+    });
+    document.getElementById('addWorkplaceBtn').addEventListener('click', () => openWorkplaceModal(null));
+  }
+
+  function openWorkplaceModal(wpId) {
+    const existing = wpId ? state.workplaces.find(w => w.id === wpId) : null;
+    let selectedColor = existing ? existing.color : WP_COLORS[state.workplaces.length % WP_COLORS.length];
+
+    openModal({
+      title: existing ? 'עריכת מקום עבודה' : 'הוספת מקום עבודה',
+      body: `
+        <div class="form-group">
+          <label for="wpNameInput">שם מקום העבודה</label>
+          <input class="form-control" id="wpNameInput" type="text" value="${existing ? escapeHtml(existing.name) : ''}" placeholder="לדוגמה: קפה על הים" />
+        </div>
+        ${!existing ? `
+          <div class="form-group">
+            <label for="wpWageInput">שכר שעתי התחלתי (₪)</label>
+            <input class="form-control" id="wpWageInput" type="number" step="0.5" min="0" value="36" />
+          </div>
+        ` : ''}
+        <div class="form-group">
+          <label>צבע זיהוי</label>
+          <div class="color-swatches" id="wpColorSwatches">
+            ${WP_COLORS.map(c => `<button type="button" class="swatch ${c === selectedColor ? 'active' : ''}" style="background:${c}" data-color="${c}"></button>`).join('')}
+          </div>
+        </div>
+        ${existing && existing.id !== state.activeWorkplaceId ? `
+          <button type="button" class="btn-secondary" id="switchWpNowBtn" style="margin-top:6px;">עבור למקום עבודה זה</button>
+        ` : ''}
+        ${existing && state.workplaces.length > 1 ? `
+          <button type="button" class="btn-danger-outline" id="deleteWpBtn">מחיקת מקום עבודה</button>
+        ` : ''}
+      `,
+      foot: `
+        <button class="btn-sky" id="saveWpModalBtn">${existing ? 'שמירת שינויים' : 'הוספה'}</button>
+        <button class="btn-secondary" id="cancelWpModalBtn">ביטול</button>
+      `
+    });
+
+    document.querySelectorAll('#wpColorSwatches .swatch').forEach(sw => {
+      sw.addEventListener('click', () => {
+        selectedColor = sw.dataset.color;
+        document.querySelectorAll('#wpColorSwatches .swatch').forEach(el => el.classList.toggle('active', el === sw));
+      });
+    });
+
+    const swBtn = document.getElementById('switchWpNowBtn');
+    if (swBtn) {
+      swBtn.addEventListener('click', () => {
+        state.activeWorkplaceId = existing.id;
+        state.expandedShiftId = null;
+        saveState();
+        closeModal();
+        renderWorkplacesSub();
+        renderHeader();
+        showToast(`עברת אל "${existing.name}"`);
+      });
+    }
+
+    const delBtn = document.getElementById('deleteWpBtn');
+    if (delBtn) {
+      delBtn.addEventListener('click', () => {
+        openConfirmModal('מחיקת מקום עבודה', `למחוק את "${existing.name}" וכל המשמרות המשויכות אליו?`, 'מחק', true, () => {
+          state.workplaces = state.workplaces.filter(w => w.id !== existing.id);
+          state.shifts = state.shifts.filter(s => s.workplaceId !== existing.id);
+          if (state.activeWorkplaceId === existing.id) {
+            state.activeWorkplaceId = state.workplaces[0].id;
+          }
+          saveState();
+          renderWorkplacesSub();
+          renderHeader();
+          showToast('מקום העבודה נמחק');
+        });
+      });
+    }
+
+    document.getElementById('cancelWpModalBtn').addEventListener('click', closeModal);
+    document.getElementById('saveWpModalBtn').addEventListener('click', () => {
+      const name = document.getElementById('wpNameInput').value.trim();
+      if (!name) {
+        showToast('נא להזין שם למקום העבודה');
+        return;
+      }
+      if (existing) {
+        existing.name = name;
+        existing.color = selectedColor;
+        showToast('מקום העבודה עודכן');
+      } else {
+        const w = parseFloat(document.getElementById('wpWageInput').value) || 36;
+        const settings = defaultSettings();
+        settings.hourlyWage = w;
+        const newWp = { id: uid(), name, color: selectedColor, settings };
+        state.workplaces.push(newWp);
+        state.activeWorkplaceId = newWp.id;
+        showToast(`נוסף "${name}"`);
+      }
+      saveState();
+      closeModal();
+      renderWorkplacesSub();
+      renderHeader();
+    });
+  }
+
+  function renderBackupSub() {
+    const body = document.getElementById('backupBody');
+    const hasSnapshot = Boolean(localStorage.getItem(SNAPSHOT_KEY));
+    body.innerHTML = `
+      <div class="backup-hero">
+        <div class="backup-cloud-circle">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path><polyline points="12 16 12 11"></polyline><polyline points="9.5 13.5 12 11 14.5 13.5"></polyline></svg>
+        </div>
+        <div class="backup-hero-title">
+          <span>גיבוי אוטומטי לענן</span>
+          <span class="badge-premium">פרימיום</span>
+        </div>
+        <p>הטלפון נשבר או הוחלף? עם גיבוי יומי ל-Google Drive כל המשמרות שלך חוזרות בלחיצה.</p>
+        <button class="btn-sky" id="backupOptionsBtn">לאפשרויות</button>
+      </div>
+
+      <div class="section-mini-label">חינם לכולם</div>
+      <div class="card">
+        <button class="backup-action-row" id="restoreCloudBtn">
+          <span class="blue-icon-circle">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path><polyline points="12 11 12 16"></polyline><polyline points="9.5 13.5 12 16 14.5 13.5"></polyline></svg>
+          </span>
+          <div class="backup-row-text">
+            <div class="backup-row-title">שחזור מהענן</div>
+            <div class="backup-row-sub">גיבויים קודמים נשארים שלך גם בלי מנוי${hasSnapshot && state.lastBackupAt ? ` · עודכן ${state.lastBackupAt}` : ''}</div>
+          </div>
+          ${chevronLeftSvg()}
+        </button>
+
+        <button class="backup-action-row" id="exportJsonBtn">
+          <span class="blue-icon-circle">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><polyline points="12 18 12 12"></polyline><polyline points="9.5 14.5 12 12 14.5 14.5"></polyline></svg>
+          </span>
+          <div class="backup-row-text">
+            <div class="backup-row-title">ייצוא לקובץ</div>
+            <div class="backup-row-sub">שליחה בוואטסאפ, במייל או שמירה</div>
+          </div>
+          ${chevronLeftSvg()}
+        </button>
+
+        <button class="backup-action-row" id="importJsonBtn">
+          <span class="blue-icon-circle">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><polyline points="12 12 12 18"></polyline><polyline points="9.5 15.5 12 18 14.5 15.5"></polyline></svg>
+          </span>
+          <div class="backup-row-text">
+            <div class="backup-row-title">ייבוא מקובץ</div>
+            <div class="backup-row-sub">קובץ גיבוי של MyShifts מטלפון אחר</div>
+          </div>
+          ${chevronLeftSvg()}
+        </button>
+      </div>
+
+      <p class="backup-footer-note">ייצוא לקובץ הוא ידני וצריך לזכור לעשות אותו. עם פרימיום זה קורה לבד כל יום.</p>
+    `;
+
+    document.getElementById('backupOptionsBtn').addEventListener('click', openPremiumModal);
+    document.getElementById('restoreCloudBtn').addEventListener('click', () => {
+      const snap = localStorage.getItem(SNAPSHOT_KEY);
+      if (!snap) {
+        showToast('לא נמצא גיבוי שמור');
+        return;
+      }
+      openConfirmModal('שחזור מגיבוי', 'לשחזר את הנתונים מהגיבוי המקומי האחרון?', 'שחזר עכשיו', false, () => {
+        try {
+          const parsed = JSON.parse(snap);
+          delete parsed.savedAt;
+          state = parsed;
+          saveState();
+          renderBackupSub();
+          showToast('הגיבוי שוחזר בהצלחה!');
+        } catch (e) {
+          showToast('שגיאה בקריאת הגיבוי');
+        }
+      });
+    });
+
+    document.getElementById('exportJsonBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `MyShifts_Backup_${formatDateYMD(new Date())}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('קובץ הגיבוי הורד');
+    });
+
+    document.getElementById('importJsonBtn').addEventListener('click', () => {
+      document.getElementById('importFileInput').click();
+    });
+  }
+
+  function renderBreaksSub() {
+    const s = getSettings();
+    const body = document.getElementById('breaksBody');
+    body.innerHTML = `
+      <div class="settings-group">
+        <div class="settings-control-row">
+          <div class="control-text">
+            <span class="control-label">הורדת הפסקה אוטומטית</span>
+            <span class="control-sub">ניכוי זמן הפסקה לא בתשלום ממשמרת</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="brEnabled" ${s.breaksEnabled ? 'checked' : ''} />
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+        <div class="settings-control-row">
+          <div class="control-text">
+            <span class="control-label">משך ההפסקה</span>
+            <span class="control-sub">בדקות למשמרת</span>
+          </div>
+          <div class="unit-box ${!s.breaksEnabled ? 'disabled' : ''}">
+            <input type="number" id="brMins" min="0" max="180" step="5" value="${s.breakMinutes}" ${!s.breaksEnabled ? 'disabled' : ''} />
+            <span class="currency">דק'</span>
+          </div>
+        </div>
+        <div class="settings-control-row">
+          <div class="control-text">
+            <span class="control-label">הפעל למשמרות מעל</span>
+            <span class="control-sub">שעות מינימום להורדת הפסקה</span>
+          </div>
+          <div class="unit-box ${!s.breaksEnabled ? 'disabled' : ''}">
+            <input type="number" id="brMinH" min="0" max="24" step="0.5" value="${s.breakMinShiftHours}" ${!s.breaksEnabled ? 'disabled' : ''} />
+            <span class="currency">שע'</span>
+          </div>
+        </div>
+      </div>
+      <p class="backup-footer-note">ניתן לבטל הורדת הפסקה למשמרת ספציפית על ידי לחיצה על כפתור "ללא הפסקה" בתוך כרטיס המשמרת.</p>
+    `;
+
+    document.getElementById('brEnabled').addEventListener('change', e => {
+      s.breaksEnabled = e.target.checked;
+      saveState();
+      renderBreaksSub();
+    });
+    document.getElementById('brMins').addEventListener('change', e => {
+      s.breakMinutes = Math.max(0, parseInt(e.target.value, 10) || 0);
+      saveState();
+      showToast('זמן הפסקה עודכן');
+    });
+    document.getElementById('brMinH').addEventListener('change', e => {
+      s.breakMinShiftHours = Math.max(0, parseFloat(e.target.value) || 0);
+      saveState();
+      showToast('סף הפסקה עודכן');
+    });
+  }
+
+  function renderOvertimeSub() {
+    const s = getSettings();
+    const body = document.getElementById('overtimeBody');
+    body.innerHTML = `
+      <div class="settings-group">
+        <div class="settings-control-row">
+          <div class="control-text">
+            <span class="control-label">חישוב שעות נוספות</span>
+            <span class="control-sub">לפי חוק שעות עבודה ומנוחה</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="otEnabled" ${s.overtimeEnabled ? 'checked' : ''} />
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+        <div class="settings-control-row">
+          <div class="control-text">
+            <span class="control-label">מדרגה 1 (125%) החל מ-</span>
+            <span class="control-sub">שעות במשמרת</span>
+          </div>
+          <div class="unit-box ${!s.overtimeEnabled ? 'disabled' : ''}">
+            <input type="number" id="ot1H" step="0.5" min="1" max="16" value="${s.ot1Hours}" ${!s.overtimeEnabled ? 'disabled' : ''} />
+          </div>
+        </div>
+        <div class="settings-control-row">
+          <div class="control-text">
+            <span class="control-label">אחוז מדרגה 1</span>
+          </div>
+          <div class="unit-box ${!s.overtimeEnabled ? 'disabled' : ''}">
+            <input type="number" id="ot1Pct" step="5" min="100" max="300" value="${Math.round(s.ot1Mult * 100)}" ${!s.overtimeEnabled ? 'disabled' : ''} />
+            <span class="currency">%</span>
+          </div>
+        </div>
+        <div class="settings-control-row">
+          <div class="control-text">
+            <span class="control-label">מדרגה 2 (150%) החל מ-</span>
+            <span class="control-sub">שעות במשמרת</span>
+          </div>
+          <div class="unit-box ${!s.overtimeEnabled ? 'disabled' : ''}">
+            <input type="number" id="ot2H" step="0.5" min="1" max="20" value="${s.ot2Hours}" ${!s.overtimeEnabled ? 'disabled' : ''} />
+          </div>
+        </div>
+        <div class="settings-control-row">
+          <div class="control-text">
+            <span class="control-label">אחוז מדרגה 2</span>
+          </div>
+          <div class="unit-box ${!s.overtimeEnabled ? 'disabled' : ''}">
+            <input type="number" id="ot2Pct" step="5" min="100" max="300" value="${Math.round(s.ot2Mult * 100)}" ${!s.overtimeEnabled ? 'disabled' : ''} />
+            <span class="currency">%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-mini-label">שבת וחג</div>
+      <div class="settings-group">
+        <div class="settings-control-row">
+          <div class="control-text">
+            <span class="control-label">זיהוי אוטומטי ליום שבת</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="autoShabbat" ${s.autoShabbat ? 'checked' : ''} />
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+        <div class="settings-control-row">
+          <div class="control-text">
+            <span class="control-label">תעריף שבת/חג בסיס</span>
+          </div>
+          <div class="unit-box">
+            <input type="number" id="shabbatPct" step="5" min="100" max="300" value="${Math.round(s.shabbatMult * 100)}" />
+            <span class="currency">%</span>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('otEnabled').addEventListener('change', e => {
+      s.overtimeEnabled = e.target.checked;
+      saveState();
+      renderOvertimeSub();
+    });
+    document.getElementById('ot1H').addEventListener('change', e => {
+      s.ot1Hours = Math.max(1, parseFloat(e.target.value) || 8);
+      saveState();
+      showToast('הגדרות שעות נוספות עודכנו');
+    });
+    document.getElementById('ot1Pct').addEventListener('change', e => {
+      s.ot1Mult = Math.max(1, (parseFloat(e.target.value) || 125) / 100);
+      saveState();
+      showToast('הגדרות שעות נוספות עודכנו');
+    });
+    document.getElementById('ot2H').addEventListener('change', e => {
+      s.ot2Hours = Math.max(s.ot1Hours, parseFloat(e.target.value) || 10);
+      saveState();
+      showToast('הגדרות שעות נוספות עודכנו');
+    });
+    document.getElementById('ot2Pct').addEventListener('change', e => {
+      s.ot2Mult = Math.max(1, (parseFloat(e.target.value) || 150) / 100);
+      saveState();
+      showToast('הגדרות שעות נוספות עודכנו');
+    });
+    document.getElementById('autoShabbat').addEventListener('change', e => {
+      s.autoShabbat = e.target.checked;
+      saveState();
+      showToast('זיהוי שבת עודכן');
+    });
+    document.getElementById('shabbatPct').addEventListener('change', e => {
+      s.shabbatMult = Math.max(1, (parseFloat(e.target.value) || 150) / 100);
+      s.shabbatOt1Mult = s.shabbatMult + 0.25;
+      s.shabbatOt2Mult = s.shabbatMult + 0.5;
+      saveState();
+      showToast('תעריף שבת עודכן');
+    });
+  }
+
+  function renderFundsSub() {
+    const s = getSettings();
+    const body = document.getElementById('fundsBody');
+    body.innerHTML = `
+      <div class="settings-group">
+        <div class="settings-control-row">
+          <div class="control-text">
+            <span class="control-label">קרן פנסיה (חלק עובד)</span>
+            <div class="control-inline-input" style="margin-top:8px;">
+              <div class="unit-box ${!s.pensionEnabled ? 'disabled' : ''}">
+                <input type="number" step="0.5" min="0" max="20" id="pensionPct" value="${s.pensionPct}" ${!s.pensionEnabled ? 'disabled' : ''} />
+                <span class="currency">%</span>
+              </div>
+              <span class="unit-caption">משכר בסיס</span>
+            </div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="pensionEnabled" ${s.pensionEnabled ? 'checked' : ''} />
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+
+        <div class="settings-control-row">
+          <div class="control-text">
+            <span class="control-label">קרן השתלמות (חלק עובד)</span>
+            <div class="control-inline-input" style="margin-top:8px;">
+              <div class="unit-box ${!s.studyFundEnabled ? 'disabled' : ''}">
+                <input type="number" step="0.5" min="0" max="10" id="studyFundPct" value="${s.studyFundPct}" ${!s.studyFundEnabled ? 'disabled' : ''} />
+                <span class="currency">%</span>
+              </div>
+              <span class="unit-caption">משכר בסיס</span>
+            </div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="studyFundEnabled" ${s.studyFundEnabled ? 'checked' : ''} />
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+
+        <div class="settings-control-row">
+          <div class="control-text">
+            <span class="control-label">ניכוי חודשי נוסף</span>
+            <div class="control-inline-input" style="margin-top:8px;">
+              <div class="unit-box ${!s.otherDeductionEnabled ? 'disabled' : ''}">
+                <span class="currency">₪</span>
+                <input type="number" step="1" min="0" id="otherDedVal" value="${s.otherDeductionMonthly}" ${!s.otherDeductionEnabled ? 'disabled' : ''} />
+              </div>
+              <span class="unit-caption">בחודש</span>
+            </div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="otherDedEnabled" ${s.otherDeductionEnabled ? 'checked' : ''} />
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+      </div>
+    `;
+
+    document.getElementById('pensionEnabled').addEventListener('change', e => {
+      s.pensionEnabled = e.target.checked; saveState(); renderFundsSub();
+    });
+    document.getElementById('pensionPct').addEventListener('change', e => {
+      s.pensionPct = Math.max(0, parseFloat(e.target.value) || 0); saveState(); showToast('אחוז פנסיה עודכן');
+    });
+    document.getElementById('studyFundEnabled').addEventListener('change', e => {
+      s.studyFundEnabled = e.target.checked; saveState(); renderFundsSub();
+    });
+    document.getElementById('studyFundPct').addEventListener('change', e => {
+      s.studyFundPct = Math.max(0, parseFloat(e.target.value) || 0); saveState(); showToast('קרן השתלמות עודכנה');
+    });
+    document.getElementById('otherDedEnabled').addEventListener('change', e => {
+      s.otherDeductionEnabled = e.target.checked; saveState(); renderFundsSub();
+    });
+    document.getElementById('otherDedVal').addEventListener('change', e => {
+      s.otherDeductionMonthly = Math.max(0, parseFloat(e.target.value) || 0); saveState(); showToast('ניכוי נוסף עודכן');
+    });
+  }
+
+  // Export Month Bottom Sheet (Screenshot 1!)
+  function openExportMonthSheet() {
+    const wp = getActiveWorkplace();
+    const monthSet = new Set();
+    state.shifts.filter(s => s.workplaceId === wp.id).forEach(s => {
+      const d = parseDateYMD(s.date);
+      monthSet.add(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
+    });
+    // always include current viewed month
+    monthSet.add(`${state.currentYear}-${String(state.currentMonth + 1).padStart(2, '0')}`);
+
+    const sorted = Array.from(monthSet).sort((a, b) => b.localeCompare(a));
+    const list = document.getElementById('exportSheetList');
+    list.innerHTML = sorted.map(ym => {
+      const [y, m] = ym.split('-').map(Number);
+      const sum = calcMonthSummary(wp.id, y, m - 1);
+      return `
+        <button class="sheet-month-item" data-export-ym="${ym}">
+          <span>${monthLabel(y, m - 1)}</span>
+          <span class="sheet-month-meta">${sum.shiftCount} משמרות · <span dir="ltr">₪${fmtMoney(sum.gross)}</span></span>
+        </button>
+      `;
+    }).join('');
+
+    list.querySelectorAll('[data-export-ym]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const [y, m] = btn.dataset.exportYm.split('-').map(Number);
+        closeExportMonthSheet();
+        openExportPreviewModal(wp.id, y, m - 1);
+      });
+    });
+
+    document.getElementById('exportSheetOverlay').classList.add('open');
+  }
+
+  function closeExportMonthSheet() {
+    document.getElementById('exportSheetOverlay').classList.remove('open');
+  }
+
+  function openExportPreviewModal(wpId, year, monthIdx) {
+    const wp = state.workplaces.find(w => w.id === wpId) || getActiveWorkplace();
+    const sum = calcMonthSummary(wpId, year, monthIdx);
+    const title = monthLabel(year, monthIdx);
+
+    const lines = [
+      `דוח משמרות — ${title}`,
+      `מקום עבודה: ${wp.name}`,
+      `────────────────────`,
+    ];
+    sum.shifts.forEach(sh => {
+      const c = calcShift(sh, wp.settings);
+      const d = parseDateYMD(sh.date);
+      lines.push(`${d.getDate()}/${d.getMonth() + 1} (${HE_WEEKDAYS[d.getDay()]}) | ${sh.start}–${sh.end} | ${formatMinsHM(c.durationMins)} ש' | ₪${fmtMoney(c.displayPay, false)}${sh.notes ? ` (${sh.notes})` : ''}`);
+    });
+    lines.push(`────────────────────`);
+    lines.push(`סה"כ משמרות: ${sum.shiftCount}`);
+    lines.push(`סה"כ שעות: ${formatMinsHM(sum.totalMins)}`);
+    lines.push(`שכר בסיס: ₪${fmtMoney(sum.basePay)}`);
+    if (sum.travel > 0) lines.push(`נסיעות: ₪${fmtMoney(sum.travel)}`);
+    lines.push(`סה"כ ברוטו: ₪${fmtMoney(sum.gross)}`);
+    lines.push(`סה"כ נטו: ₪${fmtMoney(sum.net)}`);
+    const reportText = lines.join('\n');
+
+    openModal({
+      title: `ייצוא — ${title}`,
+      body: `
+        <pre class="export-pre" id="exportReportPre">${escapeHtml(reportText)}</pre>
+        <div class="action-stack">
+          <button class="btn-sky" id="dlCsvBtn">הורדת קובץ Excel (CSV)</button>
+          <button class="btn-secondary" id="copyReportBtn">העתקת דוח טקסט לוואטסאפ</button>
+          <button class="btn-secondary" id="printReportBtn">הדפסה / שמירה כ-PDF</button>
+        </div>
+      `,
+    });
+
+    document.getElementById('dlCsvBtn').addEventListener('click', () => {
+      const header = ['תאריך', 'יום', 'כניסה', 'יציאה', 'שעות', 'הפסקה (דק)', 'שכר (₪)', 'טיפ (₪)', 'הערות'];
+      const rows = sum.shifts.map(sh => {
+        const c = calcShift(sh, wp.settings);
+        const d = parseDateYMD(sh.date);
+        return [
+          sh.date, HE_WEEKDAYS[d.getDay()], sh.start, sh.end,
+          formatMinsHM(c.durationMins), c.breakMins,
+          fmtMoney(c.displayPay, false), sh.tip || 0,
+          `"${String(sh.notes || '').replace(/"/g, '""')}"`
+        ].join(',');
+      });
+      rows.push(['', '', '', 'סה"כ ברוטו', formatMinsHM(sum.totalMins), '', fmtMoney(sum.gross, false), sum.totalTips, ''].join(','));
+      rows.push(['', '', '', 'סה"כ נטו', '', '', fmtMoney(sum.net, false), '', ''].join(','));
+      const csv = '\uFEFF' + [header.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `MyShifts_${wp.name}_${year}_${String(monthIdx + 1).padStart(2, '0')}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('קובץ CSV הורד בהצלחה');
+    });
+
+    document.getElementById('copyReportBtn').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(reportText);
+        showToast('הדוח הועתק ללוח!');
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = reportText;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast('הדוח הועתק ללוח!');
+      }
+    });
+
+    document.getElementById('printReportBtn').addEventListener('click', () => {
+      document.getElementById('printReport').innerHTML = `
+        <h2 style="margin:0 0 6px;">דוח משמרות — ${title}</h2>
+        <p style="margin:0 0 14px;color:#555;">מקום עבודה: ${escapeHtml(wp.name)}</p>
+        <table style="width:100%;border-collapse:collapse;font-size:13px;">
+          <thead>
+            <tr style="background:#f1f5f9;">
+              <th style="border:1px solid #ccc;padding:6px;">תאריך</th>
+              <th style="border:1px solid #ccc;padding:6px;">כניסה</th>
+              <th style="border:1px solid #ccc;padding:6px;">יציאה</th>
+              <th style="border:1px solid #ccc;padding:6px;">שעות</th>
+              <th style="border:1px solid #ccc;padding:6px;">שכר</th>
+              <th style="border:1px solid #ccc;padding:6px;">הערות</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${sum.shifts.map(sh => {
+              const c = calcShift(sh, wp.settings);
+              return `<tr>
+                <td style="border:1px solid #ccc;padding:6px;">${sh.date}</td>
+                <td style="border:1px solid #ccc;padding:6px;">${sh.start}</td>
+                <td style="border:1px solid #ccc;padding:6px;">${sh.end}</td>
+                <td style="border:1px solid #ccc;padding:6px;">${formatMinsHM(c.durationMins)}</td>
+                <td style="border:1px solid #ccc;padding:6px;">₪${fmtMoney(c.displayPay, false)}</td>
+                <td style="border:1px solid #ccc;padding:6px;">${escapeHtml(sh.notes || '')}</td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+        <p style="margin-top:14px;font-weight:700;">ברוטו: ₪${fmtMoney(sum.gross)} &nbsp;|&nbsp; נטו: ₪${fmtMoney(sum.net)} &nbsp;|&nbsp; שעות: ${formatMinsHM(sum.totalMins)}</p>
+      `;
+      window.print();
+    });
+  }
+
+  // Quick Add Shift Modal (from + button in header)
+  function openAddShiftModal() {
+    const wp = getActiveWorkplace();
+    const defDay = (state.currentYear === 2026 && state.currentMonth === 11) ? '2026-12-24' : formatDateYMD(new Date(state.currentYear, state.currentMonth, 1));
+    openModal({
+      title: 'הוספת משמרת חדשה',
+      body: `
+        <div class="form-group">
+          <label for="mAddDate">תאריך</label>
+          <input class="form-control" id="mAddDate" type="date" value="${defDay}" />
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="mAddStart">זמן כניסה</label>
+            <input class="form-control" id="mAddStart" type="time" value="08:00" />
+          </div>
+          <div class="form-group">
+            <label for="mAddEnd">זמן יציאה</label>
+            <input class="form-control" id="mAddEnd" type="time" value="16:30" />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="mAddTip">טיפ (₪)</label>
+            <input class="form-control" id="mAddTip" type="number" min="0" step="1" placeholder="0" />
+          </div>
+          <div class="form-group">
+            <label style="visibility:hidden;">שבת</label>
+            <label style="display:flex;align-items:center;gap:8px;height:42px;cursor:pointer;font-weight:600;font-size:14px;">
+              <input type="checkbox" id="mAddShabbat" style="width:18px;height:18px;accent-color:var(--sky);" />
+              תעריף שבת/חג
+            </label>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="mAddNote">הערות</label>
+          <input class="form-control" id="mAddNote" type="text" placeholder="אופציונלי..." />
+        </div>
+      `,
+      foot: `
+        <button class="btn-sky" id="mAddSaveBtn">שמירה</button>
+        <button class="btn-secondary" id="mAddCancelBtn">ביטול</button>
+      `
+    });
+    document.getElementById('mAddCancelBtn').addEventListener('click', closeModal);
+    document.getElementById('mAddSaveBtn').addEventListener('click', () => {
+      const date = document.getElementById('mAddDate').value;
+      const start = document.getElementById('mAddStart').value;
+      const end = document.getElementById('mAddEnd').value;
+      const tip = Number(document.getElementById('mAddTip').value) || 0;
+      const isShabbat = document.getElementById('mAddShabbat').checked;
+      const notes = document.getElementById('mAddNote').value.trim();
+      if (!date || !start || !end) {
+        showToast('נא למלא תאריך ושעות');
+        return;
+      }
+      closeModal();
+      addShiftAndNavigate({ workplaceId: wp.id, date, start, end, tip, isShabbat, notes, noBreak: false });
+    });
+  }
+
+  function openPremiumModal() {
+    openModal({
+      title: 'MyShifts פרימיום',
+      body: `
+        <div style="text-align:center;margin-bottom:16px;">
+          <span class="crown-circle" style="width:52px;height:52px;margin-bottom:10px;">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M3 18l-1-10 5.5 4L12 5l4.5 7L22 8l-1 10H3zm1 2h16v2H4v-2z"></path></svg>
+          </span>
+          <div style="font-size:20px;font-weight:700;color:var(--navy);">₪6.90 לחודש</div>
+          <div style="font-size:13px;color:var(--muted);margin-top:4px;">שמירת הנתונים שלך אוטומטית ובטוחה</div>
+        </div>
+        <div class="card" style="box-shadow:none;border:1px solid var(--divider);margin-bottom:14px;">
+          <div class="summary-row" style="font-size:14px;"><span>גיבוי אוטומטי יומי לענן (Google Drive)</span><span style="color:var(--green);font-weight:800;">✓</span></div>
+          <div class="summary-row" style="font-size:14px;"><span>שחזור בלחיצה מכל מכשיר</span><span style="color:var(--green);font-weight:800;">✓</span></div>
+          <div class="summary-row" style="font-size:14px;"><span>ללא פרסומות ותמיכה מועדפת</span><span style="color:var(--green);font-weight:800;">✓</span></div>
+        </div>
+        <div class="settings-control-row" style="background:var(--sky-soft);border-radius:12px;border:1px solid var(--sky-border);">
+          <div class="control-text">
+            <span class="control-label">גיבוי אוטומטי מקומי בדפדפן (חינם)</span>
+            <span class="control-sub">נשמר אוטומטית בכל שינוי במכשיר זה</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="localAutoBkToggle" ${state.autoLocalBackup ? 'checked' : ''} />
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+      `,
+      foot: `<button class="btn-sky" id="premCloseBtn">הבנתי</button>`
+    });
+    document.getElementById('localAutoBkToggle').addEventListener('change', e => {
+      state.autoLocalBackup = e.target.checked;
+      saveState();
+      showToast(state.autoLocalBackup ? 'גיבוי אוטומטי מקומי הופעל' : 'גיבוי אוטומטי מקומי כובה');
+    });
+    document.getElementById('premCloseBtn').addEventListener('click', closeModal);
+  }
+
+  function openAboutModal() {
+    openModal({
+      title: 'אודות',
+      body: `
+        <div style="text-align:center;padding:8px 0 14px;">
+          <div style="width:58px;height:58px;border-radius:16px;background:var(--sky);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;margin-bottom:10px;">MS</div>
+          <h4 style="margin:0;font-size:18px;color:var(--navy);">המשמרות שלי (MyShifts)</h4>
+          <p style="margin:6px 0 0;font-size:13px;color:var(--muted);">גרסה 3.2 · מותאם לחוקי העבודה בישראל</p>
+        </div>
+        <p style="font-size:14px;line-height:1.6;color:var(--navy-soft);margin:0;">
+          אפליקציה מלאה לניהול משמרות, חישוב שכר שעתי, שעות נוספות (125% / 150%), תעריפי שבת וחג, הפסקות, נסיעות, טיפים, ביטוח לאומי ובריאות, מס הכנסה עם נקודות זיכוי, קרנות פנסיה והשתלמות וניהול מספר מקומות עבודה.
+        </p>
+      `,
+      foot: `<button class="btn-sky" id="aboutCloseBtn">סגירה</button>`
+    });
+    document.getElementById('aboutCloseBtn').addEventListener('click', closeModal);
+  }
+
+  function openContactModal() {
+    openModal({
+      title: 'צור קשר',
+      body: `
+        <p style="font-size:14px;color:var(--muted);margin-top:0;">נתקלת בבעיה או יש לך הצעה לשיפור? שלח הודעה:</p>
+        <div class="form-group">
+          <label for="contactSubject">נושא</label>
+          <input class="form-control" id="contactSubject" type="text" placeholder="לדוגמה: חישוב שעות נוספות" />
+        </div>
+        <div class="form-group">
+          <label for="contactMsg">הודעה</label>
+          <textarea class="form-control" id="contactMsg" rows="4" placeholder="כתוב כאן..."></textarea>
+        </div>
+      `,
+      foot: `
+        <button class="btn-sky" id="sendContactBtn">שליחה</button>
+        <button class="btn-secondary" id="cancelContactBtn">ביטול</button>
+      `
+    });
+    document.getElementById('cancelContactBtn').addEventListener('click', closeModal);
+    document.getElementById('sendContactBtn').addEventListener('click', () => {
+      const msg = document.getElementById('contactMsg').value.trim();
+      if (!msg) { showToast('נא לכתוב הודעה'); return; }
+      closeModal();
+      showToast('תודה! הפנייה נרשמה');
+    });
+  }
+
+  async function shareApp() {
+    const shareData = {
+      title: 'המשמרות שלי - MyShifts',
+      text: 'אני משתמש באפליקציית "המשמרות שלי" לניהול משמרות וחישוב שכר מדויק!',
+    };
+    if (navigator.share) {
+      try { await navigator.share(shareData); return; } catch {}
+    }
+    try {
+      await navigator.clipboard.writeText(shareData.text);
+      showToast('טקסט השיתוף הועתק!');
+    } catch {
+      showToast('האפליקציה מוכנה לשיתוף');
+    }
+  }
+
+  // Modal helpers
+  function openModal({ title, body, foot }) {
+    document.getElementById('modalTitle').textContent = title;
+    document.getElementById('modalBody').innerHTML = body;
+    const footEl = document.getElementById('modalFoot');
+    if (foot) {
+      footEl.innerHTML = foot;
+      footEl.classList.remove('hidden');
+    } else {
+      footEl.innerHTML = '';
+      footEl.classList.add('hidden');
+    }
+    document.getElementById('modalOverlay').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('open');
+  }
+
+  function openConfirmModal(title, message, confirmLabel, isDanger, onConfirm) {
+    openModal({
+      title,
+      body: `<p style="margin:4px 0 6px;font-size:15px;line-height:1.5;color:var(--navy-soft);">${escapeHtml(message)}</p>`,
+      foot: `
+        <button class="${isDanger ? 'btn-sky' : 'btn-sky'}" id="confirmOkBtn" style="${isDanger ? 'background:var(--red);box-shadow:0 3px 10px rgba(224,27,27,0.3);' : ''}">${escapeHtml(confirmLabel)}</button>
+        <button class="btn-secondary" id="confirmCancelBtn">ביטול</button>
+      `
+    });
+    document.getElementById('confirmCancelBtn').addEventListener('click', closeModal);
+    document.getElementById('confirmOkBtn').addEventListener('click', () => {
+      closeModal();
+      onConfirm();
+    });
+  }
+
+  function openSummary() {
+    summaryOpen = true;
+    renderSummaryDrawer(calcMonthSummary(state.activeWorkplaceId, state.currentYear, state.currentMonth));
+    document.getElementById('summaryDrawer').classList.add('open');
+    document.getElementById('summaryDrawer').setAttribute('aria-hidden', 'false');
+  }
+
+  function closeSummary() {
+    summaryOpen = false;
+    document.getElementById('summaryDrawer').classList.remove('open');
+    document.getElementById('summaryDrawer').setAttribute('aria-hidden', 'true');
+  }
+
+  function renderAll() {
+    renderHeader();
+    renderWpDropdown();
+    if (state.activeTab === 'shifts') renderShifts();
+    if (state.activeTab === 'new') renderNewShift();
+    if (state.activeTab === 'settings') renderSettings();
+  }
+
+  // Delegated Shift Events
+  document.getElementById('viewShifts').addEventListener('click', e => {
+    const toggleBtn = e.target.closest('[data-toggle-shift]');
+    if (toggleBtn) {
+      const id = toggleBtn.dataset.toggleShift;
+      state.expandedShiftId = state.expandedShiftId === id ? null : id;
+      renderShifts();
+      return;
+    }
+
+    const flagBtn = e.target.closest('[data-toggle-flag]');
+    if (flagBtn) {
+      const id = flagBtn.dataset.flagId;
+      const flag = flagBtn.dataset.toggleFlag;
+      const sh = state.shifts.find(x => x.id === id);
+      if (sh) {
+        sh[flag] = !sh[flag];
+        saveState();
+        renderShifts();
+      }
+      return;
+    }
+
+    const saveBtn = e.target.closest('[data-save-shift]');
+    if (saveBtn) {
+      const id = saveBtn.dataset.saveShift;
+      const sh = state.shifts.find(x => x.id === id);
+      if (sh) {
+        const st = document.getElementById(`st_${id}`).value;
+        const en = document.getElementById(`en_${id}`).value;
+        const tp = Number(document.getElementById(`tp_${id}`).value) || 0;
+        const nt = document.getElementById(`nt_${id}`).value.trim();
+        if (!st || !en) { showToast('נא למלא זמני כניסה ויציאה'); return; }
+        sh.start = st;
+        sh.end = en;
+        sh.tip = tp;
+        sh.notes = nt;
+        state.expandedShiftId = null;
+        saveState();
+        showToast('המשמרת עודכנה');
+        renderShifts();
+      }
+      return;
+    }
+
+    const delBtn = e.target.closest('[data-delete-shift]');
+    if (delBtn) {
+      const id = delBtn.dataset.deleteShift;
+      openConfirmModal('מחיקת משמרת', 'למחוק משמרת זו לצמיתות?', 'מחק', true, () => {
+        state.shifts = state.shifts.filter(x => x.id !== id);
+        state.expandedShiftId = null;
+        saveState();
+        showToast('המשמרת נמחקה');
+        renderShifts();
+      });
+    }
+  });
+
+  // Navigation Events
+  document.querySelectorAll('.nav-item').forEach(btn => {
+    btn.addEventListener('click', () => {
+      wpDropdownOpen = false;
+      closeSummary();
+      state.activeTab = btn.dataset.tab;
+      // close any open subscreen when switching tabs
+      document.querySelectorAll('.subscreen.open').forEach(el => el.classList.remove('open'));
+      saveState();
+      renderAll();
+    });
+  });
+
+  // Month navigation (RTL: right arrow = prev month? In screenshot 7/9 left '<' and right '>' sit at ends)
+  document.getElementById('prevMonthBtn').addEventListener('click', () => {
+    state.currentMonth -= 1;
+    if (state.currentMonth < 0) { state.currentMonth = 11; state.currentYear -= 1; }
+    state.expandedShiftId = null;
+    renderAll();
+  });
+  document.getElementById('nextMonthBtn').addEventListener('click', () => {
+    state.currentMonth += 1;
+    if (state.currentMonth > 11) { state.currentMonth = 0; state.currentYear += 1; }
+    state.expandedShiftId = null;
+    renderAll();
+  });
+
+  // Workplace Dropdown Events
+  document.getElementById('wpTriggerBtn').addEventListener('click', e => {
+    e.stopPropagation();
+    wpDropdownOpen = !wpDropdownOpen;
+    renderWpDropdown();
+  });
+  document.getElementById('wpDropdown').addEventListener('click', e => {
+    e.stopPropagation();
+    const sel = e.target.closest('[data-select-wp]');
+    if (sel) {
+      state.activeWorkplaceId = sel.dataset.selectWp;
+      state.expandedShiftId = null;
+      wpDropdownOpen = false;
+      saveState();
+      renderAll();
+      return;
+    }
+    if (e.target.closest('[data-open-wp-sub]')) {
+      wpDropdownOpen = false;
+      renderWpDropdown();
+      openSubscreen('subWorkplaces');
+    }
+  });
+  document.addEventListener('click', () => {
+    if (wpDropdownOpen) {
+      wpDropdownOpen = false;
+      renderWpDropdown();
+    }
+  });
+
+  // Summary Drawer Events
+  document.getElementById('summaryBar').addEventListener('click', openSummary);
+  document.getElementById('summaryCloseBtn').addEventListener('click', closeSummary);
+
+  // Quick Add Button
+  document.getElementById('quickAddBtn').addEventListener('click', openAddShiftModal);
+
+  // Close Subscreens
+  document.querySelectorAll('[data-close-sub]').forEach(btn => {
+    btn.addEventListener('click', () => closeSubscreen(btn.dataset.closeSub));
+  });
+
+  // Close overlays on backdrop click
+  document.getElementById('exportSheetOverlay').addEventListener('click', e => {
+    if (e.target.id === 'exportSheetOverlay') closeExportMonthSheet();
+  });
+  document.getElementById('modalOverlay').addEventListener('click', e => {
+    if (e.target.id === 'modalOverlay') closeModal();
+  });
+  document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
+
+  // JSON Import handler
+  document.getElementById('importFileInput').addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result));
+        if (!Array.isArray(parsed.workplaces) || !Array.isArray(parsed.shifts)) {
+          throw new Error('invalid');
+        }
+        parsed.workplaces.forEach(wp => {
+          wp.settings = { ...defaultSettings(), ...(wp.settings || {}) };
+        });
+        state = parsed;
+        saveState();
+        renderBackupSub();
+        showToast('הנתונים יובאו בהצלחה!');
+      } catch {
+        showToast('קובץ הגיבוי אינו תקין');
+      }
+      e.target.value = '';
+    };
+    reader.readAsText(file);
+  });
+
+  // Initialize
+  saveState();
+  renderAll();
+  startLiveClock();
+
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+})();
+</script>
+</body>
+</html>
+
